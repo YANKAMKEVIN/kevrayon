@@ -1,8 +1,10 @@
 # Étals en pagaille (kevrayon)
 
-Casse-tête de tri par couleurs dans une gare routière à désengorger. Des minibus encombrent la cour ;
-on touche celui qui a la voie libre, il file au quai, les voyageurs de sa destination montent dans
-l'ordre de la file, et il part une fois plein. La gare est dégagée quand toute la file est partie.
+Casse-tête de tri au marché. Les étals débordent : chaque étagère a trois places, et derrière la
+rangée de devant d'autres marchandises attendent leur tour. On fait glisser (ou on touche) une
+marchandise vers une place libre ; trois pareilles sur la même étagère partent au panier, et la rangée
+du fond avance. Le marché est rangé quand tous les étals sont vides. Kobo, le singe commis, tient la
+boutique avec toi.
 
 « Étals en pagaille » est un nom de travail : le nom public et l'icône restent à choisir.
 
@@ -10,19 +12,21 @@ l'ordre de la file, et il part une fois plein. La gare est dégagée quand toute
 
 ## Le parti pris
 
-Le genre est dominé par des jeux bien faits mais plombés par la publicité. Celui-ci est aussi soigné
-et plus juste :
+Le genre est dominé par des jeux bien faits mais plombés par la publicité et les chronomètres.
+Celui-ci est aussi soigné et plus juste :
 
-- aucune publicité imposée, pas de vies, pas d'attente, pas de compte, pas de connexion ;
+- aucune publicité imposée, pas de vies, pas de chrono, pas d'attente, pas de compte, pas de connexion ;
 - annuler, l'indice et recommencer sont gratuits et sans limite ;
-- une impasse est signalée dès qu'elle se crée, et l'indice explique pourquoi il conseille ce minibus ;
+- une impasse est signalée dès qu'elle se crée, et l'indice dit pourquoi il conseille ce geste ;
 - un échec s'annule d'un toucher ;
-- la couleur n'est jamais seule : chaque destination a son pictogramme, et la palette est vérifiée pour
-  les trois daltonismes.
+- la couleur n'est jamais seule : chaque marchandise a sa silhouette (mangue, ananas, piment, noix de
+  coco, bissap, pagne, calebasse, poisson, avocat), et la palette est vérifiée pour les trois
+  daltonismes.
 
-Contenu : 60 niveaux en 6 gares (les 4 premiers apprennent les règles par l'action, une à la fois),
+Contenu : 60 niveaux en 6 marchés (les 4 premiers apprennent les règles par l'action, une à la fois),
 des niveaux sans fin ensuite, un coffre et un tampon toutes les 10 victoires, des nouveautés annoncées
-à l'avance (minibus longs, étals, voyageurs mystère), et un départ du jour qui fait grandir une série.
+à l'avance (étagères sous clé, cageots fermés qui cachent le fond, étals profonds), et un marché du
+jour qui fait grandir une série.
 
 ## Architecture
 
@@ -39,7 +43,10 @@ Kotlin Multiplatform et Compose Multiplatform : une seule base de code pour Andr
 
 Les règles ne connaissent ni l'écran ni l'horloge. La scène (`core/scene`) est une frise chronologique
 en Kotlin pur que l'écran lit à chaque image : le plateau ne redessine que pendant une animation.
-Tous les niveaux sont vérifiés gagnables par le solveur dans les tests.
+Les niveaux de la route sont produits par le générateur (qui joue la partie à l'envers, donc gagnable
+par construction), choisis selon une courbe de difficulté, puis figés dans le code
+(`core/src/jvmTest/.../outils/Figer.kt`). Les tests revérifient chacun avec le solveur. Les niveaux
+sans fin et le marché du jour sont générés à la volée, hors du fil principal et avec une limite de temps.
 
 ## Commandes
 
@@ -50,6 +57,7 @@ Tous les niveaux sont vérifiés gagnables par le solveur dans les tests.
 ./gradlew :composeApp:desktopTest                  # présentation, palette, parcours d'interface complet
 ./gradlew :composeApp:run                          # le jeu dans une fenêtre de bureau
 ./gradlew :androidApp:assembleDebug                # APK de développement
+KEV_FIGER=CampaignData.kt ./gradlew :core:jvmTest --tests '*Figer*'  # refige la route (long)
 python3 outils/sons.py                             # régénère la banque de sons (synthèse, déterministe)
 python3 outils/icone.py                            # régénère icônes et écrans de démarrage
 ```
