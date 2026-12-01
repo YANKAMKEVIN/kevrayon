@@ -1,81 +1,69 @@
 package dev.kevin.kevrayon.domain
 
-import dev.kevin.kevrayon.BLOCKED_PAIR
-import dev.kevin.kevrayon.THREE_FREE
 import dev.kevin.kevrayon.domain.generator.Difficulty
 import dev.kevin.kevrayon.domain.generator.GenParams
 import dev.kevin.kevrayon.domain.generator.LevelGenerator
-import dev.kevin.kevrayon.domain.model.Dir
 import dev.kevin.kevrayon.domain.model.Level
 import dev.kevin.kevrayon.domain.rules.Rules
-import dev.kevin.kevrayon.domain.solver.Solver
-import dev.kevin.kevrayon.domain.solver.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class GeneratorTest {
-    private val params = GenParams(6, 6, buses = 9, dests = 4, slots = 4, window = 3, longRatio = 0.3, stalls = 2, minLayers = 2)
+    private val params = GenParams(shelves = 6, kinds = 4, trios = 8, free = 3..3, maxLayers = 3, locks = 1, shuffle = 3)
 
     @Test
-    fun `meme graine meme niveau`() {
-        assertEquals(LevelGenerator.generate(params, 42), LevelGenerator.generate(params, 42))
-        assertNotEquals(LevelGenerator.generate(params, 42), LevelGenerator.generate(params, 43))
+    fun `meme graine meme niveau - et la solution de construction gagne`() {
+        val a = assertNotNull(LevelGenerator.generate(params, 42))
+        val b = assertNotNull(LevelGenerator.generate(params, 42))
+        assertEquals(a, b)
+        assertNull(Rules.validate(a.level))
+        assertTrue(LevelGenerator.replays(a.level, a.solution))
+        assertEquals(params.trios, a.level.trios)
+        assertEquals(params.shelves, a.level.shelves.size)
+        assertTrue(a.level.shelves.all { it.layers.size <= params.maxLayers })
     }
 
     @Test
-    fun `les niveaux generes sont coherents et gagnables`() {
-        for (seed in 1L..60L) {
-            val level = LevelGenerator.generate(params, seed)
-            assertNull(Rules.validate(level), "graine $seed")
-            assertEquals(params.buses, level.buses.size)
-            assertEquals(params.stalls, level.blocks.size)
-            assertEquals(params.dests, level.dests.size)
-            assertTrue(LevelGenerator.layers(level) >= 1)
-            assertEquals(Verdict.WINNABLE, Solver.solve(Rules.initial(level)).verdict, "graine $seed")
+    fun `les places libres - les sortes - les cles et le fond cache suivent les parametres`() {
+        for (seed in 1L..12L) {
+            val g = assertNotNull(LevelGenerator.generate(params.copy(hidden = true), seed), "graine $seed")
+            val start = Rules.initial(g.level)
+            assertEquals(3, start.fronts.sumOf { f -> f.slots.count { it == null } }, "graine $seed")
+            assertEquals(params.kinds, g.level.kinds.size)
+            assertTrue(g.level.hidden)
+            assertTrue(g.level.shelves.count { it.lock > 0 } <= params.locks)
+            assertTrue(LevelGenerator.replays(g.level, g.solution))
         }
+        val locked = (1L..12L).mapNotNull { LevelGenerator.generate(params, it) }.count { g -> g.level.shelves.any { it.lock > 0 } }
+        assertTrue(locked > 0)
     }
 
     @Test
-    fun `le mystere et le nombre de places suivent les parametres`() {
-        val level = LevelGenerator.generate(params.copy(mystery = true, slots = 5, window = 5), 3)
-        assertTrue(level.mystery)
-        assertEquals(5, level.slots)
+    fun `des graines differentes donnent des niveaux differents`() {
+        val levels = (1L..6L).mapNotNull { LevelGenerator.generate(params, it)?.level }.toSet()
+        assertTrue(levels.size >= 5)
     }
 
     @Test
-    fun `les parametres impossibles sont refuses`() {
-        assertFailsWith<IllegalArgumentException> { LevelGenerator.generate(params.copy(window = 9), 1) }
-        assertFailsWith<IllegalArgumentException> { LevelGenerator.generate(params.copy(dests = 0), 1) }
-        assertFailsWith<IllegalStateException> { LevelGenerator.generate(params.copy(width = 3, height = 3, buses = 12), 1) }
+    fun `des parametres absurdes sont refuses et le temps est borne`() {
+        assertFailsWith<IllegalArgumentException> { LevelGenerator.generate(params.copy(shelves = 1), 1) }
+        assertFailsWith<IllegalArgumentException> { LevelGenerator.generate(params.copy(shelves = Level.MAX_SHELVES + 1), 1) }
+        assertFailsWith<IllegalArgumentException> { LevelGenerator.generate(params.copy(kinds = 12), 1) }
+        assertNull(LevelGenerator.generate(params, 1, limit = (-1).milliseconds))
+        // Trop de paniers pour la place disponible : aucune construction ne tient.
+        assertNull(LevelGenerator.generate(GenParams(shelves = 2, kinds = 2, trios = 9, maxLayers = 2), 3))
     }
 
     @Test
-    fun `les couches comptent les vagues de sortie`() {
-        assertEquals(2, LevelGenerator.layers(BLOCKED_PAIR))
-        assertEquals(1, LevelGenerator.layers(THREE_FREE))
-        assertEquals(0, LevelGenerator.layers(Level(3, 3, emptyList(), emptyList(), 2)))
-        val faceToFace =
-            BLOCKED_PAIR.copy(buses = listOf(BLOCKED_PAIR.buses[0], BLOCKED_PAIR.buses[1].copy(x = 2, y = 2, dir = Dir.W)))
-        assertEquals(0, LevelGenerator.layers(faceToFace))
-    }
-
-    @Test
-    fun `rejouer une suite de coups dit si elle gagne`() {
-        assertTrue(LevelGenerator.replays(THREE_FREE, listOf(2, 1, 0)))
-        assertFalse(LevelGenerator.replays(THREE_FREE, listOf(0, 1, 2)))
-        assertFalse(LevelGenerator.replays(BLOCKED_PAIR, listOf(0)))
-    }
-
-    @Test
-    fun `le taux de reussite au hasard distingue facile et difficile`() {
-        assertEquals(1.0, Difficulty.randomWinRate(BLOCKED_PAIR, 50, 1))
-        val rate = Difficulty.randomWinRate(THREE_FREE, 600, 1)
-        // Quatre des six ordres gagnent ; les deux autres remplissent le quai avant le Marché.
-        assertTrue(rate in 0.58..0.75, "taux $rate")
+    fun `la difficulte se mesure et reste dans 0 a 1`() {
+        val g = assertNotNull(LevelGenerator.generate(params, 7))
+        val rate = Difficulty.hastyWinRate(g.level, 40, 1)
+        assertTrue(rate in 0.0..1.0)
+        assertEquals(rate, Difficulty.hastyWinRate(g.level, 40, 1))
     }
 }

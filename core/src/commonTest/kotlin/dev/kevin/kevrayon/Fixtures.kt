@@ -1,11 +1,11 @@
 package dev.kevin.kevrayon
 
-import dev.kevin.kevrayon.domain.model.Bus
-import dev.kevin.kevrayon.domain.model.Dest
-import dev.kevin.kevrayon.domain.model.Dir
+import dev.kevin.kevrayon.domain.campaign.LevelCodec
 import dev.kevin.kevrayon.domain.model.GameState
 import dev.kevin.kevrayon.domain.model.Level
+import dev.kevin.kevrayon.domain.model.Move
 import dev.kevin.kevrayon.domain.model.MoveResult
+import dev.kevin.kevrayon.domain.model.Place
 import dev.kevin.kevrayon.domain.model.Progress
 import dev.kevin.kevrayon.domain.repository.ProgressRepository
 import dev.kevin.kevrayon.domain.rules.Rules
@@ -30,35 +30,34 @@ class FakeProgressRepository(
     }
 }
 
-fun bus(
-    id: Int,
-    x: Int,
-    y: Int,
-    dir: Dir,
-    dest: Dest,
-    len: Int = 2,
-) = Bus(id, x, y, len, dir, dest)
+fun level(text: String): Level = checkNotNull(LevelCodec.decode(text)) { "niveau de test abîmé : $text" }
 
-fun travelers(vararg groups: Pair<Dest, Int>): List<Dest> = groups.flatMap { (d, n) -> List(n) { d } }
+/** Geste de l'étagère [fs] place [fp] vers l'étagère [ts] place [tp]. */
+fun mv(
+    fs: Int,
+    fp: Int,
+    ts: Int,
+    tp: Int,
+) = Move(Place(fs, fp), Place(ts, tp))
 
-/** Deux minibus : le 0 (Plage) est barré par le 1 (Marché). */
-val BLOCKED_PAIR =
-    Level(
-        4,
-        4,
-        listOf(bus(0, 0, 2, Dir.E, Dest.PLAGE), bus(1, 3, 1, Dir.N, Dest.MARCHE)),
-        travelers(Dest.MARCHE to 4, Dest.PLAGE to 4),
-        slots = 2,
-    )
+/** Un geste fait un panier et gagne. */
+const val ONE_MOVE = "V|aa.|.a."
 
-/** Trois minibus libres, deux places à quai : il faut suivre la file. */
-val THREE_FREE =
-    Level(
-        4,
-        4,
-        listOf(bus(0, 0, 0, Dir.W, Dest.PLAGE), bus(1, 1, 2, Dir.E, Dest.VILLAGE), bus(2, 3, 0, Dir.N, Dest.MARCHE)),
-        travelers(Dest.MARCHE to 4, Dest.VILLAGE to 4, Dest.PLAGE to 4),
-        slots = 2,
-    )
+/** Un panier à faire, une rangée de mangues derrière les piments de l'étagère 0. */
+const val WITH_DEPTH = "V|c../aa.|cc.|a.."
 
-fun GameState.play(vararg ids: Int): GameState = ids.fold(this) { s, id -> (Rules.tap(s, id) as MoveResult.Moved).state }
+/** L'étagère 2 est sous clé jusqu'au premier panier. */
+const val WITH_LOCK = "V|bb.|b..|1:aa.|a.."
+
+/** Encore jouable mais sans issue : le troisième b n'avance qu'en vidant l'étagère 0, qui déborde (vérifié par le solveur). */
+const val DEAD = "V|bb./ab.|aa."
+
+/** Un niveau de la fin de la route : le solveur y a du travail. */
+val BIG: String get() =
+    dev.kevin.kevrayon.domain.campaign.LevelCodec
+        .encode(
+            dev.kevin.kevrayon.domain.campaign.Campaign
+                .level(60),
+        )
+
+fun GameState.play(vararg moves: Move): GameState = moves.fold(this) { s, m -> (Rules.play(s, m) as MoveResult.Moved).state }
