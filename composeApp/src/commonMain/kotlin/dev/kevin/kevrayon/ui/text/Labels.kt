@@ -2,20 +2,23 @@ package dev.kevin.kevrayon.ui.text
 
 import androidx.compose.runtime.Composable
 import dev.kevin.kevrayon.domain.campaign.Feature
-import dev.kevin.kevrayon.domain.model.Bus
-import dev.kevin.kevrayon.domain.model.Dest
+import dev.kevin.kevrayon.domain.model.Good
 import dev.kevin.kevrayon.resources.Res
-import dev.kevin.kevrayon.resources.bus_label
-import dev.kevin.kevrayon.resources.dest_marche
-import dev.kevin.kevrayon.resources.dest_montagne
-import dev.kevin.kevrayon.resources.dest_plage
-import dev.kevin.kevrayon.resources.dest_port
-import dev.kevin.kevrayon.resources.dest_stade
-import dev.kevin.kevrayon.resources.dest_village
-import dev.kevin.kevrayon.resources.dest_ville
-import dev.kevin.kevrayon.resources.feature_long_bus
-import dev.kevin.kevrayon.resources.feature_mystery
-import dev.kevin.kevrayon.resources.feature_stalls
+import dev.kevin.kevrayon.resources.feature_deep
+import dev.kevin.kevrayon.resources.feature_hidden
+import dev.kevin.kevrayon.resources.feature_locks
+import dev.kevin.kevrayon.resources.good_ananas
+import dev.kevin.kevrayon.resources.good_avocat
+import dev.kevin.kevrayon.resources.good_bissap
+import dev.kevin.kevrayon.resources.good_calebasse
+import dev.kevin.kevrayon.resources.good_coco
+import dev.kevin.kevrayon.resources.good_mangue
+import dev.kevin.kevrayon.resources.good_pagne
+import dev.kevin.kevrayon.resources.good_piment
+import dev.kevin.kevrayon.resources.good_poisson
+import dev.kevin.kevrayon.resources.place_empty
+import dev.kevin.kevrayon.resources.place_locked
+import dev.kevin.kevrayon.resources.place_selected
 import dev.kevin.kevrayon.resources.stage_0
 import dev.kevin.kevrayon.resources.stage_1
 import dev.kevin.kevrayon.resources.stage_2
@@ -31,27 +34,40 @@ import dev.kevin.kevrayon.resources.win_title_5
 import dev.kevin.kevrayon.resources.win_title_6
 import dev.kevin.kevrayon.resources.win_title_7
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Nom d'une destination (la couleur n'est jamais seule : pictogramme à l'écran, nom à l'oral). */
-val Dest.label: StringResource
+/** Nom d'une marchandise (la couleur n'est jamais seule : silhouette à l'écran, nom à l'oral). */
+val Good.label: StringResource
     get() =
         when (this) {
-            Dest.PLAGE -> Res.string.dest_plage
-            Dest.MARCHE -> Res.string.dest_marche
-            Dest.MONTAGNE -> Res.string.dest_montagne
-            Dest.VILLAGE -> Res.string.dest_village
-            Dest.PORT -> Res.string.dest_port
-            Dest.VILLE -> Res.string.dest_ville
-            Dest.STADE -> Res.string.dest_stade
+            Good.MANGUE -> Res.string.good_mangue
+            Good.ANANAS -> Res.string.good_ananas
+            Good.PIMENT -> Res.string.good_piment
+            Good.COCO -> Res.string.good_coco
+            Good.BISSAP -> Res.string.good_bissap
+            Good.PAGNE -> Res.string.good_pagne
+            Good.CALEBASSE -> Res.string.good_calebasse
+            Good.POISSON -> Res.string.good_poisson
+            Good.AVOCAT -> Res.string.good_avocat
         }
 
-/** « Minibus Plage, 4 places » pour les lecteurs d'écran. */
+/** « Mangue » ou « Place libre », pour les lecteurs d'écran. */
 @Composable
-fun busLabel(bus: Bus): String = pluralStringResource(Res.plurals.bus_label, bus.seats, stringResource(bus.dest.label), bus.seats)
+fun placeLabel(good: Good?): String = stringResource(good?.label ?: Res.string.place_empty)
 
-/** Nom d'une gare de la route. */
+/** État d'une place annoncé par les lecteurs d'écran, ou `null`. */
+@Composable
+fun placeStatus(
+    locked: Boolean,
+    selected: Boolean,
+): String? =
+    when {
+        locked -> stringResource(Res.string.place_locked)
+        selected -> stringResource(Res.string.place_selected)
+        else -> null
+    }
+
+/** Nom d'un marché de la route. */
 fun stageName(stage: Int): StringResource =
     when (stage) {
         0 -> Res.string.stage_0
@@ -66,9 +82,9 @@ fun stageName(stage: Int): StringResource =
 val Feature.label: StringResource
     get() =
         when (this) {
-            Feature.LONG_BUS -> Res.string.feature_long_bus
-            Feature.STALLS -> Res.string.feature_stalls
-            Feature.MYSTERY -> Res.string.feature_mystery
+            Feature.LOCKS -> Res.string.feature_locks
+            Feature.HIDDEN -> Res.string.feature_hidden
+            Feature.DEEP -> Res.string.feature_deep
         }
 
 /** Titres de victoire : ils tournent d'un niveau à l'autre. */

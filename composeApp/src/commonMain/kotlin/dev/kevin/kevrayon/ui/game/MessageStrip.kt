@@ -29,35 +29,36 @@ import dev.kevin.kevrayon.domain.session.Hint
 import dev.kevin.kevrayon.domain.session.HintReason
 import dev.kevin.kevrayon.game.GameUiState
 import dev.kevin.kevrayon.resources.Res
-import dev.kevin.kevrayon.resources.blocked_bus
-import dev.kevin.kevrayon.resources.blocked_stall
+import dev.kevin.kevrayon.resources.blocked_locked
 import dev.kevin.kevrayon.resources.dead_end
-import dev.kevin.kevrayon.resources.hint_board
-import dev.kevin.kevrayon.resources.hint_frees
+import dev.kevin.kevrayon.resources.hint_completes
 import dev.kevin.kevrayon.resources.hint_none
-import dev.kevin.kevrayon.resources.hint_prepare
-import dev.kevin.kevrayon.resources.lesson_blocked
-import dev.kevin.kevrayon.resources.lesson_queue
+import dev.kevin.kevrayon.resources.hint_pairs
+import dev.kevin.kevrayon.resources.hint_reveals
+import dev.kevin.kevrayon.resources.hint_room
+import dev.kevin.kevrayon.resources.lesson_depth
+import dev.kevin.kevrayon.resources.lesson_sort
 import dev.kevin.kevrayon.resources.lesson_tap
 import dev.kevin.kevrayon.resources.lesson_undo
-import dev.kevin.kevrayon.resources.quay_last
+import dev.kevin.kevrayon.resources.room_last
 import dev.kevin.kevrayon.resources.upcoming
-import dev.kevin.kevrayon.ui.components.GareIcons
+import dev.kevin.kevrayon.ui.components.RayonIcons
 import dev.kevin.kevrayon.ui.text.label
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.GareColors
-import dev.kevin.kevrayon.ui.theme.GareTheme
+import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private enum class Tone(
     val background: Color,
     val border: Color,
 ) {
-    INFO(GareColors.Paper, GareColors.SandLine),
-    ADVICE(GareColors.Paper, GareColors.Sun),
-    WARNING(GareColors.Paper, GareColors.Danger),
+    INFO(RayonColors.Paper, RayonColors.Line),
+    ADVICE(RayonColors.Paper, RayonColors.Sun),
+    WARNING(RayonColors.Paper, RayonColors.Danger),
 }
 
 private class Message(
@@ -93,9 +94,9 @@ fun MessageStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (message.icon != null) {
-                    Icon(message.icon, contentDescription = null, tint = GareColors.Ink, modifier = Modifier.size(Dimens.star))
+                    Icon(message.icon, contentDescription = null, tint = RayonColors.Ink, modifier = Modifier.size(Dimens.star))
                 }
-                Text(message.text, style = GareTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(message.text, style = RayonTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -108,37 +109,38 @@ private fun messageFor(state: GameUiState): Message? {
     val lesson = state.lesson
     val upcoming = state.upcoming
     return when {
-        blocked != null ->
-            Message(
-                stringResource(if (blocked.by is Blocker.ByBus) Res.string.blocked_bus else Res.string.blocked_stall),
-                Tone.WARNING,
-                GareIcons.Lock,
-            )
-        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, GareIcons.Hint)
-        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, GareIcons.Undo)
-        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, GareIcons.Hint)
+        blocked != null -> {
+            val missing = (blocked.by as Blocker.Locked).missing
+            Message(pluralStringResource(Res.plurals.blocked_locked, missing, missing), Tone.WARNING, RayonIcons.Lock)
+        }
+        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, RayonIcons.Hint)
+        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, RayonIcons.Undo)
+        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, RayonIcons.Hint)
         lesson != null -> Message(stringResource(lesson.text), Tone.ADVICE, null)
-        state.game.freeSlots == 1 -> Message(stringResource(Res.string.quay_last), Tone.WARNING, null)
+        state.game.freePlaces == 1 -> Message(stringResource(Res.string.room_last), Tone.WARNING, null)
         upcoming != null ->
-            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, GareIcons.Lock)
+            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, RayonIcons.Lock)
         else -> null
     }
 }
 
-/** L'indice dit pourquoi ce minibus : c'est ce qui apprend à jouer. */
+/** L'indice dit pourquoi ce geste : c'est ce qui apprend à jouer. */
 @Composable
-private fun hintText(hint: Hint.Play): String =
-    when (hint.reason) {
-        HintReason.BOARD_NOW -> stringResource(Res.string.hint_board, stringResource(hint.wanted.label))
-        HintReason.FREES -> stringResource(Res.string.hint_frees, stringResource(hint.wanted.label))
-        HintReason.PREPARE -> stringResource(Res.string.hint_prepare)
+private fun hintText(hint: Hint.Play): String {
+    val good = stringResource(hint.good.label)
+    return when (hint.reason) {
+        HintReason.COMPLETES -> stringResource(Res.string.hint_completes, good)
+        HintReason.REVEALS -> stringResource(Res.string.hint_reveals, good)
+        HintReason.PAIRS -> stringResource(Res.string.hint_pairs, good)
+        HintReason.MAKES_ROOM -> stringResource(Res.string.hint_room, good)
     }
+}
 
 private val Lesson.text: StringResource
     get() =
         when (this) {
             Lesson.TAP -> Res.string.lesson_tap
-            Lesson.BLOCKED -> Res.string.lesson_blocked
-            Lesson.QUEUE -> Res.string.lesson_queue
+            Lesson.SORT -> Res.string.lesson_sort
+            Lesson.DEPTH -> Res.string.lesson_depth
             Lesson.UNDO -> Res.string.lesson_undo
         }

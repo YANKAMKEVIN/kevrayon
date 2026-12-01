@@ -11,15 +11,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Une gare du carnet de route. */
+/** Un marché du carnet. */
 data class StageCard(
     val index: Int,
-    /** Niveaux gagnés dans cette gare (0..10). */
+    /** Niveaux gagnés dans ce marché (0..10). */
     val won: Int,
     val stars: Int,
     /** Tampon obtenu : les dix niveaux sont gagnés. */
     val stamped: Boolean,
-    /** Gare en cours. */
+    /** Marché en cours. */
     val current: Boolean,
 )
 

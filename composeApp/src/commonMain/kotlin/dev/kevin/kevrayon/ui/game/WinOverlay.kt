@@ -45,13 +45,13 @@ import dev.kevin.kevrayon.resources.stars
 import dev.kevin.kevrayon.resources.streak
 import dev.kevin.kevrayon.resources.win_chest_open
 import dev.kevin.kevrayon.resources.win_continue
+import dev.kevin.kevrayon.resources.win_moves
 import dev.kevin.kevrayon.resources.win_praise_1
 import dev.kevin.kevrayon.resources.win_praise_2
 import dev.kevin.kevrayon.resources.win_praise_3
 import dev.kevin.kevrayon.resources.win_unlock
 import dev.kevin.kevrayon.ui.components.AppButton
 import dev.kevin.kevrayon.ui.components.ButtonStyle
-import dev.kevin.kevrayon.ui.components.GareIcons
 import dev.kevin.kevrayon.ui.components.LocalAnimated
 import dev.kevin.kevrayon.ui.components.MAX_STARS
 import dev.kevin.kevrayon.ui.components.Mascot
@@ -59,19 +59,20 @@ import dev.kevin.kevrayon.ui.components.Mood
 import dev.kevin.kevrayon.ui.components.OutlinedText
 import dev.kevin.kevrayon.ui.components.Panel
 import dev.kevin.kevrayon.ui.components.ProgressPill
+import dev.kevin.kevrayon.ui.components.RayonIcons
 import dev.kevin.kevrayon.ui.text.label
 import dev.kevin.kevrayon.ui.text.stageName
 import dev.kevin.kevrayon.ui.text.victoryTitle
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.GareColors
-import dev.kevin.kevrayon.ui.theme.GareTheme
+import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Victoire. Le bouton « niveau suivant » est là tout de suite, sous le pouce : la fête (titre, Zémi,
+ * Victoire. Le bouton « niveau suivant » est là tout de suite, sous le pouce : la fête (titre, le commis,
  * étoiles qui tombent une à une, confettis) se joue autour sans jamais faire attendre.
  */
 @Composable
@@ -111,13 +112,13 @@ fun WinOverlay(
             ) {
                 OutlinedText(
                     stringResource(victoryTitle(overlay.title)),
-                    GareTheme.type.display,
-                    GareColors.Ink,
+                    RayonTheme.type.display,
+                    RayonColors.Ink,
                     Modifier.semantics { heading() },
-                    fill = Brush.verticalGradient(listOf(GareColors.White, GareColors.Sun)),
+                    fill = Brush.verticalGradient(listOf(RayonColors.White, RayonColors.Sun)),
                     outlineWidth = Dimens.titleOutline,
                 )
-                Mascot(Mood.CHEER, Modifier.size(min(Dimens.mascot, screen * MASCOT_SHARE)))
+                Mascot(WIN_MOODS[overlay.title % WIN_MOODS.size], Modifier.size(min(Dimens.mascot, screen * MASCOT_SHARE)))
                 Stars(overlay.stars, shown)
                 Panel(Modifier.widthIn(max = Dimens.menuMaxWidth).fillMaxWidth()) { Rewards(overlay) }
             }
@@ -167,9 +168,9 @@ private fun Stars(
                 }
             }
             Icon(
-                GareIcons.Star,
+                RayonIcons.Star,
                 contentDescription = null,
-                tint = if (lit) GareColors.Sun else GareColors.White.copy(alpha = EMPTY_STAR),
+                tint = if (lit) RayonColors.Sun else RayonColors.White.copy(alpha = EMPTY_STAR),
                 modifier =
                     Modifier.size(starSize(i)).graphicsLayer {
                         scaleX = scale.value
@@ -193,15 +194,23 @@ private fun Rewards(overlay: Overlay.Won) {
                 else -> Res.string.win_praise_1
             },
         ),
-        style = GareTheme.type.bodyStrong,
+        style = RayonTheme.type.bodyStrong,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
+    if (overlay.moves > 0) {
+        Text(
+            pluralStringResource(Res.plurals.win_moves, overlay.moves, overlay.moves),
+            style = RayonTheme.type.body,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     when {
         overlay.chest >= 0 ->
             Text(
                 stringResource(Res.string.win_chest_open, stringResource(stageName(overlay.chest))),
-                style = GareTheme.type.body,
+                style = RayonTheme.type.body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().testTag("coffre"),
             )
@@ -209,7 +218,7 @@ private fun Rewards(overlay: Overlay.Won) {
             ProgressPill((Campaign.STAGE - overlay.toChest) / Campaign.STAGE.toFloat(), Modifier.fillMaxWidth())
             Text(
                 pluralStringResource(Res.plurals.chest_in, overlay.toChest, overlay.toChest),
-                style = GareTheme.type.label,
+                style = RayonTheme.type.label,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -218,7 +227,7 @@ private fun Rewards(overlay: Overlay.Won) {
     overlay.unlocks?.let {
         Text(
             stringResource(Res.string.win_unlock, stringResource(it.label)),
-            style = GareTheme.type.body,
+            style = RayonTheme.type.body,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -226,7 +235,7 @@ private fun Rewards(overlay: Overlay.Won) {
     if (overlay.streak > 0) {
         Text(
             pluralStringResource(Res.plurals.streak, overlay.streak, overlay.streak),
-            style = GareTheme.type.body,
+            style = RayonTheme.type.body,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -234,7 +243,10 @@ private fun Rewards(overlay: Overlay.Won) {
 }
 
 private const val STAGGER_MS = 300L
-private const val BUTTON_AT = 0.72f
+private const val BUTTON_AT = 0.73f
+
+/** Le commis change de pose d'une victoire à l'autre. */
+private val WIN_MOODS = listOf(Mood.CHEER, Mood.WINK, Mood.HAPPY)
 private const val MASCOT_SHARE = 0.2f
 private const val POP_FROM = 0.2f
 private const val EMPTY_STAR = 0.35f

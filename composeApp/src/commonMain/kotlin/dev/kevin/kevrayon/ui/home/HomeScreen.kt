@@ -50,18 +50,18 @@ import dev.kevin.kevrayon.resources.stars
 import dev.kevin.kevrayon.resources.streak
 import dev.kevin.kevrayon.ui.components.AppButton
 import dev.kevin.kevrayon.ui.components.ButtonStyle
-import dev.kevin.kevrayon.ui.components.GareIcons
 import dev.kevin.kevrayon.ui.components.Mascot
 import dev.kevin.kevrayon.ui.components.Mood
 import dev.kevin.kevrayon.ui.components.OutlinedText
 import dev.kevin.kevrayon.ui.components.ProgressPill
+import dev.kevin.kevrayon.ui.components.RayonIcons
 import dev.kevin.kevrayon.ui.components.RoundIconButton
 import dev.kevin.kevrayon.ui.components.ScreenBackground
 import dev.kevin.kevrayon.ui.components.pulse
 import dev.kevin.kevrayon.ui.text.stageName
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.GareColors
-import dev.kevin.kevrayon.ui.theme.GareTheme
+import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,7 +75,7 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
 
 /**
  * L'accueil : un seul gros bouton, sous le pouce, qui lance le prochain niveau. Autour : le titre,
- * Zémi, la gare en cours et le prochain coffre ; le départ du jour vient en second.
+ * Kobo, le marché en cours et le prochain coffre ; l'étal du jour vient en second.
  */
 @Composable
 fun HomeScreenContent(
@@ -95,10 +95,10 @@ fun HomeScreenContent(
                 ) {
                     OutlinedText(
                         stringResource(Res.string.app_title),
-                        GareTheme.type.display,
-                        GareColors.Ink,
+                        RayonTheme.type.display,
+                        RayonColors.Ink,
                         Modifier.semantics { heading() },
-                        fill = Brush.verticalGradient(listOf(GareColors.White, GareColors.Sun)),
+                        fill = Brush.verticalGradient(listOf(RayonColors.White, RayonColors.Sun)),
                         outlineWidth = Dimens.logoOutline,
                     )
                     Mascot(Mood.HAPPY, Modifier.size(min(Dimens.mascotBig, screen * MASCOT_SHARE)))
@@ -144,24 +144,24 @@ private fun TopRow(
         Row(
             Modifier
                 .clip(CircleShape)
-                .background(GareColors.Paper)
+                .background(RayonColors.Paper)
                 .padding(horizontal = Spacing.m, vertical = Spacing.xs)
                 .clearAndSetSemantics { contentDescription = starsLabel },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            Icon(GareIcons.Star, contentDescription = null, tint = GareColors.SunDeep, modifier = Modifier.size(Dimens.star))
-            Text("${state.stars}", style = GareTheme.type.number)
+            Icon(RayonIcons.Star, contentDescription = null, tint = RayonColors.SunDeep, modifier = Modifier.size(Dimens.star))
+            Text("${state.stars}", style = RayonTheme.type.number)
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End)) {
             RoundIconButton(
-                GareIcons.Album,
+                RayonIcons.Album,
                 stringResource(Res.string.album_title),
                 { onEvent(HomeEvent.AlbumClicked) },
                 Modifier.testTag("carnet"),
             )
             RoundIconButton(
-                GareIcons.Settings,
+                RayonIcons.Settings,
                 stringResource(Res.string.settings_title),
                 { onEvent(HomeEvent.SettingsClicked) },
                 Modifier.testTag("reglages"),
@@ -170,7 +170,7 @@ private fun TopRow(
     }
 }
 
-/** Où en est la route : la gare en cours et le chemin jusqu'au prochain coffre. */
+/** Où en est la route : le marché en cours et le chemin jusqu'au prochain coffre. */
 @Composable
 private fun Journey(state: HomeUiState) {
     Column(
@@ -181,12 +181,12 @@ private fun Journey(state: HomeUiState) {
         val beyond = state.level > Campaign.LEVELS
         Text(
             stringResource(if (beyond) Res.string.game_beyond else stageName(state.stage)),
-            style = GareTheme.type.heading,
+            style = RayonTheme.type.heading,
             textAlign = TextAlign.Center,
         )
         if (!beyond) {
             ProgressPill((Campaign.STAGE - state.toChest) / Campaign.STAGE.toFloat(), Modifier.fillMaxWidth(PILL_WIDTH))
-            Text(pluralStringResource(Res.plurals.chest_in, state.toChest, state.toChest), style = GareTheme.type.label)
+            Text(pluralStringResource(Res.plurals.chest_in, state.toChest, state.toChest), style = RayonTheme.type.label)
         }
     }
 }
@@ -199,8 +199,8 @@ private fun Daily(
 ) {
     if (!state.dailyOpen) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Icon(GareIcons.Lock, contentDescription = null, tint = GareColors.InkSoft, modifier = Modifier.size(Dimens.star))
-            Text(stringResource(Res.string.home_daily_locked, HomeViewModel.DAILY_FROM + 1), style = GareTheme.type.label)
+            Icon(RayonIcons.Lock, contentDescription = null, tint = RayonColors.InkSoft, modifier = Modifier.size(Dimens.star))
+            Text(stringResource(Res.string.home_daily_locked, HomeViewModel.DAILY_FROM + 1), style = RayonTheme.type.label)
         }
         return
     }
@@ -212,13 +212,13 @@ private fun Daily(
         small = true,
     )
     if (state.streak > 0) {
-        Text(pluralStringResource(Res.plurals.streak, state.streak, state.streak), style = GareTheme.type.label)
+        Text(pluralStringResource(Res.plurals.streak, state.streak, state.streak), style = RayonTheme.type.label)
     } else {
-        Text(stringResource(Res.string.home_daily_pitch), style = GareTheme.type.label)
+        Text(stringResource(Res.string.home_daily_pitch), style = RayonTheme.type.label)
     }
 }
 
-private const val BUTTON_AT = 0.7f
+private const val BUTTON_AT = 0.73f
 private const val MASCOT_SHARE = 0.24f
 private const val PILL_WIDTH = 0.7f
 private const val PLAY_GROW = 0.05f

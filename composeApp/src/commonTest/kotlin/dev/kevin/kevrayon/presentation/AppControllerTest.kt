@@ -28,7 +28,7 @@ class AppControllerTest {
             }
             assertTrue(controller.isLoaded)
             assertEquals(Sounds.ALL.size - 1, sounds.loaded.size)
-            assertEquals("files/sons/sortie.wav", sounds.loaded[Sounds.EXIT]?.decodeToString())
+            assertEquals("files/sons/panier_0.wav", sounds.loaded[Sounds.trio(0)]?.decodeToString())
         }
 
     @Test
@@ -55,10 +55,12 @@ class AppControllerTest {
 
     @Test
     fun `chaque evenement du plateau a son bruit et sa vibration`() {
-        feedback.exit()
-        feedback.hop(2)
-        feedback.hop(99)
-        feedback.depart()
+        feedback.pick()
+        feedback.place()
+        feedback.trio(2)
+        feedback.trio(99)
+        feedback.advance()
+        feedback.unlock()
         feedback.blocked()
         feedback.undo()
         feedback.hint()
@@ -68,10 +70,12 @@ class AppControllerTest {
         feedback.chest()
         assertEquals(
             listOf(
-                Sounds.EXIT,
-                Sounds.hop(2),
-                Sounds.hop(Sounds.HOP_STEPS - 1),
-                Sounds.DEPART,
+                Sounds.PICK,
+                Sounds.PLACE,
+                Sounds.trio(2),
+                Sounds.trio(Sounds.TRIO_STEPS - 1),
+                Sounds.ADVANCE,
+                Sounds.UNLOCK,
                 Sounds.BLOCKED,
                 Sounds.UNDO,
                 Sounds.HINT,
@@ -88,7 +92,7 @@ class AppControllerTest {
     @Test
     fun `sans vibrations seuls les sons restent`() {
         repo.update { it.copy(settings = it.settings.copy(haptics = false)) }
-        feedback.exit()
+        feedback.place()
         feedback.win()
         feedback.ui()
         assertEquals(3, sounds.played.size)
