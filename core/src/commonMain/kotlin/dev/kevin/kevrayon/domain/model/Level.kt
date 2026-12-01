@@ -1,75 +1,97 @@
 package dev.kevin.kevrayon.domain.model
 
-/** Sens de marche d'un minibus dans la cour (y vers le bas). */
-enum class Dir(
-    val dx: Int,
-    val dy: Int,
+/**
+ * Les marchandises de l'étal. Chacune a sa silhouette ET sa couleur : la règle ne repose jamais sur
+ * la couleur seule. [code] sert à écrire les niveaux figés en une ligne de texte.
+ */
+enum class Good(
+    val code: Char,
 ) {
-    N(0, -1),
-    E(1, 0),
-    S(0, 1),
-    W(-1, 0),
+    MANGUE('a'),
+    ANANAS('b'),
+    PIMENT('c'),
+    COCO('d'),
+    BISSAP('e'),
+    PAGNE('f'),
+    CALEBASSE('g'),
+    POISSON('h'),
+    AVOCAT('i'),
     ;
 
-    val horizontal: Boolean get() = dx != 0
+    companion object {
+        fun of(code: Char): Good? = entries.firstOrNull { it.code == code }
+    }
 }
 
-/** Destinations : chacune a sa couleur ET son pictogramme (jamais la couleur seule). */
-enum class Dest { PLAGE, MARCHE, MONTAGNE, VILLAGE, PORT, VILLE, STADE }
-
-data class Cell(
-    val x: Int,
-    val y: Int,
+/** Une place de la rangée de devant : l'étagère [shelf] et la position [pos] (0..2, de gauche à droite). */
+data class Place(
+    val shelf: Int,
+    val pos: Int,
 )
 
-/**
- * Un minibus garé dans la cour : il occupe [len] cases à partir de ([x], [y]) (coin haut-gauche),
- * et roule tout droit dans le sens [dir] jusqu'à sortir de la cour.
- */
-data class Bus(
-    val id: Int,
-    val x: Int,
-    val y: Int,
-    val len: Int,
-    val dir: Dir,
-    val dest: Dest,
+/** Un geste : la marchandise de [from] va sur la place libre [to]. */
+data class Move(
+    val from: Place,
+    val to: Place,
 ) {
-    /** Deux places par case : 4 pour un minibus, 6 pour un car. */
-    val seats: Int get() = len * SEATS_PER_CELL
-
-    fun cells(): List<Cell> = List(len) { i -> if (dir.horizontal) Cell(x + i, y) else Cell(x, y + i) }
-
-    /** Case de l'avant (côté du sens de marche). */
-    fun front(): Cell =
-        when (dir) {
-            Dir.E -> Cell(x + len - 1, y)
-            Dir.S -> Cell(x, y + len - 1)
-            Dir.N, Dir.W -> Cell(x, y)
-        }
+    /** Code entier pour la sauvegarde. */
+    fun encode(): Int = index(from) * SLOT_CODES + index(to)
 
     companion object {
-        const val SEATS_PER_CELL = 2
+        private const val SLOT_CODES = 64
+
+        private fun index(p: Place) = p.shelf * Level.WIDTH + p.pos
+
+        private fun place(i: Int) = Place(i / Level.WIDTH, i % Level.WIDTH)
+
+        fun decode(code: Int): Move? {
+            if (code < 0 || code >= SLOT_CODES * SLOT_CODES) return null
+            return Move(place(code / SLOT_CODES), place(code % SLOT_CODES))
+        }
     }
 }
 
 /**
- * Un niveau : la cour ([width] x [height]) et ses minibus, les étals qui gênent ([blocks]),
- * la file des voyageurs (dans l'ordre) et le nombre de places à quai ([slots]).
- * Si [mystery], seuls les premiers voyageurs de la file montrent leur destination.
+ * Une étagère : ses rangées de marchandises, de l'avant ([layers] premier) vers le fond. Une place
+ * vide vaut `null`. [lock] est le nombre de paniers à remplir avant qu'elle s'ouvre (0 : ouverte).
+ */
+data class Shelf(
+    val layers: List<List<Good?>>,
+    val lock: Int = 0,
+)
+
+/**
+ * Un niveau : des étagères à trois places. Si [hidden], les rangées du fond restent cachées
+ * (seul leur nombre se voit) ; sinon la rangée juste derrière se devine en ombre.
  */
 data class Level(
-    val width: Int,
-    val height: Int,
-    val buses: List<Bus>,
-    val queue: List<Dest>,
-    val slots: Int,
-    val blocks: Set<Cell> = emptySet(),
-    val mystery: Boolean = false,
+    val shelves: List<Shelf>,
+    val hidden: Boolean = false,
 ) {
-    val dests: List<Dest> get() = buses.map { it.dest }.distinct().sortedBy { it.ordinal }
+    /** Nombre total de marchandises. */
+    val goods: Int get() = shelves.sumOf { s -> s.layers.sumOf { l -> l.count { it != null } } }
+
+    /** Paniers à remplir pour vider les étals. */
+    val trios: Int get() = goods / TRIO
+
+    val kinds: List<Good>
+        get() =
+            shelves
+                .flatMap { s -> s.layers.flatMap { it.filterNotNull() } }
+                .distinct()
+                .sortedBy { it.ordinal }
 
     companion object {
-        /** Voyageurs dont la destination reste visible en tête d'une file « mystère ». */
-        const val MYSTERY_VISIBLE = 4
+        /** Places par rangée. */
+        const val WIDTH = 3
+
+        /** Trois pareilles partent au panier. */
+        const val TRIO = 3
+
+        /** Au plus douze étagères : deux colonnes de six, des cibles d'au moins 44 dp. */
+        const val MAX_SHELVES = 12
+
+        /** Au plus quinze rangées par étagère. */
+        const val MAX_LAYERS = 15
     }
 }

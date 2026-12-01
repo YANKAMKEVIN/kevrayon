@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Icône, écran de démarrage et visuels de Étals en pagaille, dessinés en SVG puis rendus par Chromium.
+"""Icône, écran de démarrage et visuels d'Étals en pagaille, dessinés en SVG puis rendus par Chromium.
 
     python3 outils/icone.py     # régénère les icônes Android et iOS (déterministe)
 
-L'icône est le visage de Zémi, le minibus mascotte (le même dessin que dans le jeu, voir
+L'icône est le visage de Kobo, le singe commis mascotte (le même dessin que dans le jeu, voir
 ui/components/Mascot.kt) : pas de texte, lisible à 48 px. `--saison` ajoute la variante de fin d'année.
 """
 import json
@@ -20,61 +20,52 @@ IOS = ROOT / "iosApp/iosApp/Assets.xcassets"
 VITRINE = ROOT / "vitrine"
 
 INK = "#4A2B1A"
-GLASS = "#23344A"
-BODY = "#FFC62E"
-BODY_DARK = "#C98A06"
-ACTION = "#0E9384"
-ACTION_LIGHT = "#3CC9B8"
-SAND = "#F7EAD2"
+FUR = "#8A5A33"
+FUR_DARK = "#5E3A1E"
+FACE = "#EBCB9F"
+SUN = "#FFC53D"
+DANGER = "#C8372D"
+ACTION = "#145C93"
+ACTION_LIGHT = "#4FA8E8"
 
 
-def zemi(saison: bool = False) -> str:
-    """Zémi dans un repère de 100 x 100 (mêmes cotes que Mascot.kt, humeur joyeuse)."""
-    bundles = (
-        '<rect x="24" y="9" width="20" height="15" rx="5" fill="#45ADF7"/>'
-        '<rect x="42" y="4" width="22" height="20" rx="6" fill="#F06BB0"/>'
-        '<rect x="62" y="11" width="15" height="13" rx="5" fill="#1E9450"/>'
-        f'<path d="M26 16H42M53 5V23" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"/>'
-    )
+def kobo(saison: bool = False) -> str:
+    """Le visage de Kobo dans un repère de 100 x 100 (mêmes cotes que Mascot.kt, humeur joyeuse,
+    tête recentrée et agrandie : l'icône ne garde que le visage)."""
     if saison:
-        bundles = (
-            '<rect x="24" y="9" width="20" height="15" rx="3" fill="#AE1D24"/>'
-            '<rect x="42" y="4" width="22" height="20" rx="3" fill="#1E9450"/>'
-            '<rect x="62" y="11" width="15" height="13" rx="3" fill="#F06BB0"/>'
-            '<path d="M34 9V24M24 16H44M53 4V24M42 13H64M69.500 11V24M62 17H77" stroke="#FFF3C4" stroke-width="2.200"/>'
-            '<path d="M49 4c-3-5-9-1-4 1.500M57 4c3-5 9-1 4 1.500" stroke="#FFF3C4" stroke-width="2" fill="none" stroke-linecap="round"/>'
+        cap = (
+            f'<path d="M30 20Q50 -12 74 4Q66 10 70 20Z" fill="{DANGER}"/>'
+            '<circle cx="74" cy="5" r="5.500" fill="#FFF8EC"/>'
+            '<rect x="29" y="15" width="42" height="9" rx="4.500" fill="#FFF8EC"/>'
         )
+    else:
+        cap = (
+            f'<rect x="32" y="13" width="36" height="11" rx="5" fill="{SUN}"/>'
+            f'<path d="M32 14A18 7 0 0 1 68 14Z" fill="{SUN}"/>'
+            + "".join(f'<circle cx="{37 + i * 8.5}" cy="17" r="2.200" fill="{DANGER}"/>' for i in range(4))
+        )
+    ears = "".join(
+        f'<circle cx="{x}" cy="44" r="12" fill="{FUR_DARK}"/><circle cx="{x}" cy="44" r="7" fill="{FACE}"/>' for x in (19, 81)
+    )
     eyes = "".join(
-        f'<circle cx="{x}" cy="67" r="9.500" fill="{BODY_DARK}"/><circle cx="{x}" cy="67" r="8" fill="#fff"/>'
-        f'<circle cx="{x}" cy="67" r="4.200" fill="{INK}"/><circle cx="{x - 1.6}" cy="65.200" r="1.500" fill="#fff"/>'
-        for x in (30, 70)
+        f'<circle cx="{x}" cy="43" r="6.200" fill="#fff"/><circle cx="{x}" cy="43" r="3.400" fill="{INK}"/>'
+        f'<circle cx="{x - 1.2}" cy="41.600" r="1.200" fill="#fff"/>'
+        for x in (40, 60)
     )
-    garland = ""
-    if saison:
-        garland = "".join(
-            f'<circle cx="{22 + i * 8}" cy="{55.8 + (1.6 if i % 2 else 0)}" r="1.700" fill="{c}"/>'
-            for i, c in enumerate(("#F06BB0", "#FFF3C4", "#45ADF7", "#FFF3C4", "#F07A1C", "#FFF3C4", "#3CC9B8", "#FFF3C4"))
-        )
     return (
-        '<ellipse cx="50" cy="92.500" rx="36" ry="4.500" fill="#301808" opacity=".2"/>'
-        f'<rect x="20" y="78" width="14" height="13" rx="4" fill="{GLASS}"/><rect x="66" y="78" width="14" height="13" rx="4" fill="{GLASS}"/>'
-        + bundles
-        + f'<rect x="18" y="22" width="64" height="5" rx="2.500" fill="{INK}"/>'
-        f'<rect x="12" y="25" width="76" height="62" rx="16" fill="{BODY_DARK}"/>'
-        f'<rect x="14.500" y="27.500" width="71" height="55" rx="14" fill="{BODY}"/>'
-        '<rect x="19" y="30.500" width="30" height="3" rx="1.500" fill="#fff" opacity=".35"/>'
-        f'<rect x="20" y="34" width="60" height="21" rx="8" fill="{GLASS}"/>'
-        '<path d="M29 51L40 38" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".3"/>'
-        '<path d="M37 51L46 40" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".2"/>'
-        + garland
+        ears
+        + f'<circle cx="50" cy="46" r="30" fill="{FUR_DARK}"/><circle cx="50" cy="46" r="28.500" fill="{FUR}"/>'
+        f'<circle cx="40" cy="42" r="12.500" fill="{FACE}"/><circle cx="60" cy="42" r="12.500" fill="{FACE}"/>'
+        f'<ellipse cx="50" cy="59" rx="19" ry="12" fill="{FACE}"/>'
+        + cap
         + eyes
-        + f'<path d="M43 68Q50 76 57 68" stroke="{INK}" stroke-width="2.800" fill="none" stroke-linecap="round"/>'
-        f'<rect x="15" y="80" width="70" height="6.500" rx="3.200" fill="{INK}"/>'
+        + f'<circle cx="47" cy="55" r="1.600" fill="{FUR_DARK}"/><circle cx="53" cy="55" r="1.600" fill="{FUR_DARK}"/>'
+        f'<path d="M42 60Q50 67 58 60" stroke="{INK}" stroke-width="2.600" fill="none" stroke-linecap="round"/>'
     )
 
 
 def fond(shape: str) -> str:
-    """Fond turquoise en dégradé, avec un halo clair derrière Zémi."""
+    """Fond indigo en dégradé, avec un halo clair derrière Kobo."""
     return (
         '<defs><radialGradient id="g" cx="50%" cy="42%" r="70%">'
         f'<stop offset="0" stop-color="{ACTION_LIGHT}"/><stop offset="1" stop-color="{ACTION}"/></radialGradient></defs>'
@@ -87,9 +78,9 @@ def svg(inner: str) -> str:
 
 
 def pose(scale: float, saison: bool = False, dy: float = 0.0) -> str:
-    """Zémi centré, à l'échelle [scale] du canevas."""
+    """Kobo centré (le visage va de y = 1 à y = 76), à l'échelle [scale] du canevas."""
     off = 50 * (1 - scale)
-    return f'<g transform="translate({off} {off + dy}) scale({scale})">{zemi(saison)}</g>'
+    return f'<g transform="translate({off} {off + dy + 11 * scale}) scale({scale})">{kobo(saison)}</g>'
 
 
 def icone(saison: bool = False) -> str:
@@ -97,7 +88,7 @@ def icone(saison: bool = False) -> str:
 
 
 def premier_plan() -> str:
-    """Icône adaptative : Zémi dans la zone sûre (66 % du canevas), fond fourni par le système."""
+    """Icône adaptative : Kobo dans la zone sûre (66 % du canevas), fond fourni par le système."""
     return svg(pose(0.56, dy=0.8))
 
 
@@ -106,7 +97,7 @@ def arriere_plan() -> str:
 
 
 def demarrage() -> str:
-    """Écran de démarrage du système : Zémi seul, dans le disque central du canevas."""
+    """Écran de démarrage du système : Kobo seul, dans le disque central du canevas."""
     return svg(pose(0.5, dy=0.8))
 
 

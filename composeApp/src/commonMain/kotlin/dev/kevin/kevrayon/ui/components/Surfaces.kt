@@ -30,8 +30,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.GareColors
-import dev.kevin.kevrayon.ui.theme.GareTheme
+import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 
 /** Fond de tous les écrans : sable clair qui fonce doucement vers le bas, contenu dans la zone sûre. */
@@ -43,7 +43,7 @@ fun ScreenBackground(
     Box(
         modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(GareColors.Sand, GareColors.SandDeep)))
+            .background(Brush.verticalGradient(listOf(RayonColors.Cream, RayonColors.CreamDeep)))
             .safeDrawingPadding(),
         content = content,
     )
@@ -58,8 +58,8 @@ fun Panel(
     Column(
         modifier
             .clip(RoundedCornerShape(Dimens.cardRadius))
-            .background(GareColors.Paper)
-            .border(Dimens.border, GareColors.SandLine, RoundedCornerShape(Dimens.cardRadius))
+            .background(RayonColors.Paper)
+            .border(Dimens.border, RayonColors.Line, RoundedCornerShape(Dimens.cardRadius))
             .padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
         content = content,
@@ -78,8 +78,8 @@ fun MenuScaffold(
     ScreenBackground(Modifier.testTag(tag)) {
         Column(Modifier.fillMaxSize().padding(horizontal = Spacing.l)) {
             Row(Modifier.fillMaxWidth().height(Dimens.topBar), verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton(GareIcons.Back, backLabel, onBack, Modifier.testTag("retour"))
-                Text(title, style = GareTheme.type.title, modifier = Modifier.padding(start = Spacing.m).semantics { heading() })
+                RoundIconButton(RayonIcons.Back, backLabel, onBack, Modifier.testTag("retour"))
+                Text(title, style = RayonTheme.type.title, modifier = Modifier.padding(start = Spacing.m).semantics { heading() })
             }
             Column(
                 Modifier.widthIn(max = Dimens.contentMaxWidth).fillMaxWidth().align(Alignment.CenterHorizontally),
@@ -101,9 +101,9 @@ fun StarRow(
     Row(modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
         repeat(of) { i ->
             Icon(
-                GareIcons.Star,
+                RayonIcons.Star,
                 contentDescription = null,
-                tint = if (i < count) GareColors.Sun else GareColors.InkFaint,
+                tint = if (i < count) RayonColors.Sun else RayonColors.InkFaint,
                 modifier = Modifier.size(size),
             )
         }
@@ -120,14 +120,14 @@ fun ProgressPill(
         modifier
             .height(Dimens.progressBar)
             .clip(CircleShape)
-            .background(GareColors.SandLine),
+            .background(RayonColors.Line),
     ) {
         Box(
             Modifier
                 .fillMaxWidth(fraction.coerceIn(MIN_FILL, 1f))
                 .height(Dimens.progressBar)
                 .clip(CircleShape)
-                .background(Brush.horizontalGradient(listOf(GareColors.Sun, GareColors.SunDeep))),
+                .background(Brush.horizontalGradient(listOf(RayonColors.Sun, RayonColors.SunDeep))),
         )
     }
 }

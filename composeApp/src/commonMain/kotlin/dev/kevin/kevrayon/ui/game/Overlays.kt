@@ -24,8 +24,8 @@ import dev.kevin.kevrayon.domain.model.LossReason
 import dev.kevin.kevrayon.game.GameEvent
 import dev.kevin.kevrayon.game.Overlay
 import dev.kevin.kevrayon.resources.Res
-import dev.kevin.kevrayon.resources.lost_quay_text
-import dev.kevin.kevrayon.resources.lost_quay_title
+import dev.kevin.kevrayon.resources.lost_full_text
+import dev.kevin.kevrayon.resources.lost_full_title
 import dev.kevin.kevrayon.resources.lost_restart
 import dev.kevin.kevrayon.resources.lost_stuck_text
 import dev.kevin.kevrayon.resources.lost_stuck_title
@@ -41,8 +41,8 @@ import dev.kevin.kevrayon.ui.components.Mascot
 import dev.kevin.kevrayon.ui.components.Mood
 import dev.kevin.kevrayon.ui.components.Panel
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.GareColors
-import dev.kevin.kevrayon.ui.theme.GareTheme
+import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,7 +56,7 @@ fun Scrim(
     Box(
         modifier
             .fillMaxSize()
-            .background(GareColors.Scrim)
+            .background(RayonColors.Scrim)
             .pointerInput(onDismiss) { detectTapGestures { onDismiss?.invoke() } },
         content = content,
     )
@@ -75,13 +75,13 @@ fun PauseSheet(onEvent: (GameEvent) -> Unit) {
         ) {
             Text(
                 stringResource(Res.string.pause_title),
-                style = GareTheme.type.title,
+                style = RayonTheme.type.title,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
             Text(
                 stringResource(Res.string.pause_saved),
-                style = GareTheme.type.body,
+                style = RayonTheme.type.body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
             )
@@ -130,14 +130,14 @@ fun LostOverlay(
             Mascot(Mood.SAD, Modifier.size(Dimens.mascotSmall))
             Panel(Modifier.fillMaxWidth()) {
                 Text(
-                    stringResource(if (stuck) Res.string.lost_stuck_title else Res.string.lost_quay_title),
-                    style = GareTheme.type.title,
+                    stringResource(if (stuck) Res.string.lost_stuck_title else Res.string.lost_full_title),
+                    style = RayonTheme.type.title,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().semantics { heading() },
                 )
                 Text(
-                    stringResource(if (stuck) Res.string.lost_stuck_text else Res.string.lost_quay_text),
-                    style = GareTheme.type.body,
+                    stringResource(if (stuck) Res.string.lost_stuck_text else Res.string.lost_full_text),
+                    style = RayonTheme.type.body,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
                 )

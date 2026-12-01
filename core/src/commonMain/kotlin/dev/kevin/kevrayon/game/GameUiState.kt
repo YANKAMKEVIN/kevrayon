@@ -5,9 +5,11 @@ import dev.kevin.kevrayon.domain.campaign.Lesson
 import dev.kevin.kevrayon.domain.model.Blocker
 import dev.kevin.kevrayon.domain.model.GameState
 import dev.kevin.kevrayon.domain.model.LossReason
+import dev.kevin.kevrayon.domain.model.Move
+import dev.kevin.kevrayon.domain.model.Place
 import dev.kevin.kevrayon.domain.session.Hint
 
-/** Ce qu'on joue : un niveau de la route, ou le départ du jour. */
+/** Ce qu'on joue : un niveau de la route, ou l'étal du jour. */
 sealed interface GameMode {
     data class Route(
         val number: Int,
@@ -30,12 +32,14 @@ sealed interface Overlay {
         val title: Int,
         /** Niveaux restants avant le prochain coffre (route seulement). */
         val toChest: Int,
-        /** Gare dont le coffre vient de s'ouvrir, ou -1. */
+        /** Marché dont le coffre vient de s'ouvrir, ou -1. */
         val chest: Int,
         /** Nouveauté qui arrive au niveau suivant. */
         val unlocks: Feature?,
-        /** Série de jours après ce départ du jour, ou 0 sur la route. */
+        /** Série de jours après l'étal du jour, ou 0 sur la route. */
         val streak: Int,
+        /** Gestes joués pour gagner. */
+        val moves: Int = 0,
     ) : Overlay
 
     data class Lost(
@@ -43,11 +47,11 @@ sealed interface Overlay {
     ) : Overlay
 }
 
-/** Un minibus touché alors qu'il est bloqué : l'écran montre par quoi. */
+/** Un geste refusé : l'écran montre pourquoi. */
 data class BlockedTap(
-    val busId: Int,
+    val place: Place,
     val by: Blocker,
-    /** Change à chaque toucher, pour rejouer l'effet. */
+    /** Change à chaque refus, pour rejouer l'effet. */
     val stamp: Int,
 )
 
@@ -59,17 +63,28 @@ data class GameUiState(
     val deadEnd: Boolean = false,
     val hint: Hint? = null,
     val blocked: BlockedTap? = null,
+    /** Marchandise soulevée, qui attend sa place. */
+    val selected: Place? = null,
     val lesson: Lesson? = null,
-    /** Minibus montré par la main du tutoriel. */
-    val pointAt: Int? = null,
+    /** Geste montré par la main du tutoriel. */
+    val pointAt: Move? = null,
     val overlay: Overlay = Overlay.None,
     /** Prochaine nouveauté de la route, annoncée sous le plateau. */
     val upcoming: Feature? = null,
+    /** Gestes joués depuis le début de la partie. */
+    val moves: Int = 0,
 )
 
 sealed interface GameEvent {
-    data class BusTapped(
-        val busId: Int,
+    /** Toucher une place : soulever une marchandise, ou poser celle qu'on tient. */
+    data class PlaceTapped(
+        val place: Place,
+    ) : GameEvent
+
+    /** Glisser une marchandise d'une place à une autre, en un geste. */
+    data class Dropped(
+        val from: Place,
+        val to: Place,
     ) : GameEvent
 
     data object UndoClicked : GameEvent
@@ -92,12 +107,19 @@ sealed interface GameEvent {
 
 /** Sons et vibrations du plateau (fournis par l'appli, muets en test). */
 interface BoardFeedback {
-    fun exit()
+    /** Une marchandise est soulevée. */
+    fun pick()
 
-    /** Un voyageur s'assoit ; [step] monte à chaque voyageur du même minibus. */
-    fun hop(step: Int)
+    /** Elle se pose sur sa place. */
+    fun place()
 
-    fun depart()
+    /** Trois pareilles partent au panier ; [step] monte à chaque panier d'un même geste. */
+    fun trio(step: Int)
+
+    /** Une rangée avance du fond. */
+    fun advance()
+
+    fun unlock()
 
     fun blocked()
 
@@ -110,11 +132,15 @@ interface BoardFeedback {
     fun lose()
 
     object Silent : BoardFeedback {
-        override fun exit() = Unit
+        override fun pick() = Unit
 
-        override fun hop(step: Int) = Unit
+        override fun place() = Unit
 
-        override fun depart() = Unit
+        override fun trio(step: Int) = Unit
+
+        override fun advance() = Unit
+
+        override fun unlock() = Unit
 
         override fun blocked() = Unit
 

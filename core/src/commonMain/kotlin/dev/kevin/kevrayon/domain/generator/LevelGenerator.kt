@@ -1,237 +1,222 @@
 package dev.kevin.kevrayon.domain.generator
 
-import dev.kevin.kevrayon.domain.model.Bus
-import dev.kevin.kevrayon.domain.model.Cell
-import dev.kevin.kevrayon.domain.model.Dest
-import dev.kevin.kevrayon.domain.model.Dir
-import dev.kevin.kevrayon.domain.model.Docked
-import dev.kevin.kevrayon.domain.model.GameState
+import dev.kevin.kevrayon.domain.model.Good
 import dev.kevin.kevrayon.domain.model.Level
+import dev.kevin.kevrayon.domain.model.Move
 import dev.kevin.kevrayon.domain.model.MoveResult
+import dev.kevin.kevrayon.domain.model.Place
+import dev.kevin.kevrayon.domain.model.Shelf
 import dev.kevin.kevrayon.domain.model.Status
 import dev.kevin.kevrayon.domain.rules.Rules
 import dev.kevin.kit.random.Mulberry32
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
- * Paramètres d'un niveau généré.
- * [window] est le nombre de minibus que la solution de référence garde à quai en même temps :
- * plus il approche [slots], moins le joueur a de marge.
+ * Paramètres d'un niveau généré : [shelves] étagères, [kinds] sortes, [trios] paniers à remplir,
+ * [free] places libres au départ (moins il y en a, plus c'est serré), au plus [maxLayers] rangées par
+ * étagère, [locks] étagères sous clé, rangées du fond cachées si [hidden], [shuffle] gestes de mélange
+ * entre deux paniers.
  */
 data class GenParams(
-    val width: Int,
-    val height: Int,
-    val buses: Int,
-    val dests: Int,
-    val slots: Int,
-    val window: Int,
-    val longRatio: Double = 0.0,
-    val stalls: Int = 0,
-    val mystery: Boolean = false,
-    val minLayers: Int = 1,
-    /** Positions comparées pour chaque minibus : plus il y en a, plus la cour est emmêlée. */
-    val jam: Int = 3,
+    val shelves: Int,
+    val kinds: Int,
+    val trios: Int,
+    val free: IntRange = 3..4,
+    val maxLayers: Int = 3,
+    val locks: Int = 0,
+    val hidden: Boolean = false,
+    val shuffle: Int = 3,
+)
+
+/** Un niveau généré et la solution qui l'a construit. */
+data class Generated(
+    val level: Level,
+    val solution: List<Move>,
 )
 
 /**
- * Générateur de niveaux reproductible (même graine, même niveau) et gagnable par construction :
- * la cour est d'abord vidable, puis la file des voyageurs est écrite en jouant une vraie solution.
+ * Générateur reproductible (même graine, même niveau) et gagnable par construction : il part de
+ * l'étal vide et joue la partie à l'envers (un panier se défait en trois pareilles, un geste se
+ * rejoue dans l'autre sens, une rangée recule au fond). La suite inverse est une vraie solution,
+ * revérifiée avec les règles.
  */
 object LevelGenerator {
-    private const val YARD_TRIES = 120
-    private const val PLACE_TRIES = 60
+    private const val TRIES = 400
+    private const val BURY_CHANCE = 0.35
+    private const val MIN_BURY = 2
 
     fun generate(
         params: GenParams,
         seed: Long,
-    ): Level {
-        require(params.window in 1..params.slots) { "Fenêtre hors du quai" }
-        require(params.dests in 1..Dest.entries.size) { "Nombre de destinations invalide" }
+        limit: Duration = 4.seconds,
+    ): Generated? {
+        require(params.shelves in 2..Level.MAX_SHELVES) { "Nombre d'étagères invalide" }
+        require(params.kinds in 1..minOf(params.trios, Good.entries.size)) { "Nombre de sortes invalide" }
         val rng = Mulberry32(seed)
-        var best: Level? = null
-        var bestLayers = -1
-        repeat(YARD_TRIES) {
-            val yard = placeYard(params, rng) ?: return@repeat
-            val layers = layers(yard)
-            if (layers == 0) return@repeat
-            if (layers > bestLayers) {
-                val level = writeQueue(yard, params, rng)
-                if (level != null) {
-                    best = level
-                    bestLayers = layers
-                }
-            }
-            if (bestLayers >= params.minLayers) return best ?: error("inatteignable")
+        val start = TimeSource.Monotonic.markNow()
+        repeat(TRIES) {
+            if (start.elapsedNow() > limit) return null
+            val built = Backward(params, rng).build() ?: return@repeat
+            val locked = lock(built, params, rng)
+            if (Rules.validate(locked.level) == null && replays(locked.level, locked.solution)) return locked
         }
-        return best ?: error("Aucune cour vidable pour $params (graine $seed)")
+        return null
     }
 
-    /** Pose les étals puis les minibus au hasard ; `null` si la cour est trop pleine. */
-    private fun placeYard(
-        params: GenParams,
-        rng: Mulberry32,
-    ): Level? {
-        val taken = HashSet<Cell>()
-        val stalls = HashSet<Cell>()
-        var guard = 0
-        while (stalls.size < params.stalls && guard++ < PLACE_TRIES) {
-            val c = Cell(rng.nextInt(params.width), rng.nextInt(params.height))
-            if (taken.add(c)) stalls += c
-        }
-        val buses = ArrayList<Bus>()
-        while (buses.size < params.buses) {
-            val bus = placeBus(buses.size, params, buses, taken, rng) ?: return null
-            buses += bus
-            taken += bus.cells()
-        }
-        return Level(params.width, params.height, buses, emptyList(), params.slots, stalls, params.mystery)
-    }
-
-    /**
-     * Pose un minibus qui a la voie libre à cet instant : il sortira avant tous ceux déjà posés, donc la cour
-     * reste vidable. Parmi [GenParams.jam] positions possibles, on garde celle qui barre le plus de voies.
-     */
-    private fun placeBus(
-        id: Int,
-        params: GenParams,
-        placed: List<Bus>,
-        taken: Set<Cell>,
-        rng: Mulberry32,
-    ): Bus? {
-        var best: Bus? = null
-        var bestScore = -1
-        var found = 0
-        var tries = 0
-        while (found < params.jam && tries++ < PLACE_TRIES) {
-            val len = if (rng.next() < params.longRatio) 3 else 2
-            val dir = Dir.entries[rng.nextInt(Dir.entries.size)]
-            val maxX = params.width - if (dir.horizontal) len else 1
-            val maxY = params.height - if (dir.horizontal) 1 else len
-            if (maxX < 0 || maxY < 0) continue
-            val bus = Bus(id, rng.nextInt(maxX + 1), rng.nextInt(maxY + 1), len, dir, Dest.PLAGE)
-            val cells = bus.cells()
-            if (cells.any { it in taken } || path(bus, params).any { it in taken }) continue
-            found++
-            val score = placed.count { other -> path(other, params).any { it in cells } }
-            if (score > bestScore) {
-                best = bus
-                bestScore = score
-            }
-        }
-        return best
-    }
-
-    /** Cases que le minibus traverse pour sortir de la cour. */
-    private fun path(
-        bus: Bus,
-        params: GenParams,
-    ): List<Cell> {
-        val cells = ArrayList<Cell>()
-        var x = bus.front().x + bus.dir.dx
-        var y = bus.front().y + bus.dir.dy
-        while (x in 0 until params.width && y in 0 until params.height) {
-            cells += Cell(x, y)
-            x += bus.dir.dx
-            y += bus.dir.dy
-        }
-        return cells
-    }
-
-    /** Nombre de vagues de sorties nécessaires pour vider la cour ; 0 si elle ne se vide pas. */
-    fun layers(level: Level): Int {
-        var state = bare(level)
-        var count = 0
-        while (state.yard != 0L) {
-            val free = Rules.exitable(state)
-            if (free.isEmpty()) return 0
-            var yard = state.yard
-            free.forEach { yard = yard and (1L shl it).inv() }
-            state = state.copy(yard = yard)
-            count++
-        }
-        return count
-    }
-
-    private fun bare(level: Level): GameState {
-        val yard = if (level.buses.isEmpty()) 0L else (1L shl level.buses.size) - 1
-        return GameState(level, yard, List(level.slots) { null }, 0, Status.PLAYING)
-    }
-
-    /**
-     * Attribue les destinations puis écrit la file en jouant : on sort les minibus dans un ordre valide,
-     * jamais plus de [GenParams.window] à quai, et chaque voyageur ajouté monte aussitôt.
-     */
-    private fun writeQueue(
-        yardLevel: Level,
-        params: GenParams,
-        rng: Mulberry32,
-    ): Level? {
-        val dests = shuffled(Dest.entries, rng).take(params.dests)
-        val buses = yardLevel.buses.map { it.copy(dest = dests[if (it.id < dests.size) it.id else rng.nextInt(dests.size)]) }
-        val level = yardLevel.copy(buses = buses)
-        val order = exitOrder(level, rng)
-        val queue = ArrayList<Dest>()
-        val quay = MutableList<Docked?>(params.slots) { null }
-        var next = 0
-        while (next < order.size || quay.any { it != null }) {
-            val docked = quay.count { it != null }
-            val mayDock = next < order.size && docked < params.window
-            if (mayDock && (docked == 0 || rng.next() < DOCK_CHANCE)) {
-                quay[quay.indexOfFirst { it == null }] = Docked(order[next++], 0)
-            } else {
-                val present = quay.filterNotNull()
-                val pick = present[rng.nextInt(present.size)]
-                val dest = buses[pick.busId].dest
-                queue += dest
-                val slot = Rules.boardingSlot(level, quay, dest)
-                val d = quay[slot] ?: return null
-                quay[slot] = if (d.boarded + 1 == buses[d.busId].seats) null else d.copy(boarded = d.boarded + 1)
-            }
-        }
-        val done = level.copy(queue = queue)
-        return done.takeIf { Rules.validate(it) == null && replays(it, order) }
-    }
-
-    /** Ordre de sortie valide, tiré au hasard parmi les minibus libres à chaque pas. */
-    private fun exitOrder(
-        level: Level,
-        rng: Mulberry32,
-    ): List<Int> {
-        var state = bare(level)
-        val order = ArrayList<Int>()
-        while (state.yard != 0L) {
-            val free = Rules.exitable(state)
-            val id = free[rng.nextInt(free.size)]
-            order += id
-            state = state.copy(yard = state.yard and (1L shl id).inv())
-        }
-        return order
-    }
-
-    /** Vrai si la suite [order] gagne le niveau avec les vraies règles. */
+    /** Vrai si la suite [moves] gagne le niveau avec les vraies règles. */
     fun replays(
         level: Level,
-        order: List<Int>,
+        moves: List<Move>,
     ): Boolean {
         var state = Rules.initial(level)
-        for (id in order) {
-            state = (Rules.tap(state, id) as? MoveResult.Moved)?.state ?: return false
+        for (m in moves) {
+            state = (Rules.play(state, m) as? MoveResult.Moved)?.state ?: return false
         }
         return state.status == Status.WON
     }
 
-    private fun <T> shuffled(
-        items: List<T>,
+    /** Met sous clé des étagères que la solution ne touche qu'après quelques paniers. */
+    private fun lock(
+        built: Generated,
+        params: GenParams,
         rng: Mulberry32,
-    ): List<T> {
-        val list = items.toMutableList()
-        for (i in list.lastIndex downTo 1) {
-            val j = rng.nextInt(i + 1)
-            val t = list[i]
-            list[i] = list[j]
-            list[j] = t
+    ): Generated {
+        if (params.locks == 0) return built
+        val firstTouch = IntArray(params.shelves) { -1 }
+        var state = Rules.initial(built.level)
+        for (m in built.solution) {
+            for (s in listOf(m.from.shelf, m.to.shelf)) if (firstTouch[s] < 0) firstTouch[s] = state.trios
+            state = (Rules.play(state, m) as MoveResult.Moved).state
         }
-        return list
+        val candidates = firstTouch.indices.filter { firstTouch[it] >= 1 }.toMutableList()
+        val keys = IntArray(params.shelves)
+        repeat(minOf(params.locks, candidates.size)) {
+            val s = candidates.removeAt(rng.nextInt(candidates.size))
+            keys[s] = 1 + rng.nextInt(firstTouch[s])
+        }
+        val shelves = built.level.shelves.mapIndexed { s, shelf -> shelf.copy(lock = keys[s]) }
+        return built.copy(level = built.level.copy(shelves = shelves))
     }
 
-    private const val DOCK_CHANCE = 0.45
+    /** La partie jouée à l'envers. */
+    private class Backward(
+        private val params: GenParams,
+        private val rng: Mulberry32,
+    ) {
+        private val n = params.shelves
+        private val fronts = Array(n) { arrayOfNulls<Good>(Level.WIDTH) }
+
+        /** Rangées enterrées, de la plus proche (elle avancera la première) à la plus au fond. */
+        private val buried = Array(n) { ArrayList<List<Good?>>() }
+        private val moves = ArrayList<Move>()
+        private val free = params.free.first + rng.nextInt(params.free.last - params.free.first + 1)
+
+        fun build(): Generated? {
+            val kinds = shuffled(Good.entries).take(params.kinds)
+            val trios = shuffled(kinds + List(params.trios - params.kinds) { kinds[rng.nextInt(kinds.size)] })
+            trios.forEachIndexed { i, good ->
+                repeat(params.shuffle) { reverseMove(trios.size - i) }
+                if (!unclear(good, trios.size - i)) return null
+            }
+            repeat(params.shuffle * 2) { reverseMove(0) }
+            if (frontGoods() != n * Level.WIDTH - free) return null
+            val shelves = (0 until n).map { s -> Shelf(listOf(fronts[s].toList()) + buried[s]) }
+            return Generated(Level(shelves, params.hidden), moves.reversed())
+        }
+
+        private fun frontGoods(): Int = fronts.sumOf { f -> f.count { it != null } }
+
+        /** Marchandises en trop sur les rangées de devant, à enterrer d'ici la fin pour garder [free] places libres. */
+        private fun excess(remaining: Int): Int = frontGoods() + Level.TRIO * remaining - (n * Level.WIDTH - free)
+
+        private fun isEmpty(s: Int) = fronts[s].all { it == null }
+
+        private fun isTrio(s: Int) = fronts[s].all { it != null && it == fronts[s][0] }
+
+        private fun canBury(s: Int) = fronts[s].count { it != null } >= MIN_BURY && !isTrio(s) && buried[s].size + 1 < params.maxLayers
+
+        private fun bury(s: Int) {
+            buried[s].add(0, fronts[s].toList())
+            fronts[s].fill(null)
+        }
+
+        /** Une étagère à enterrer, de préférence pleine : les rangées du fond restent bien garnies. */
+        private fun pickFullest(candidates: List<Int>): Int {
+            val full = candidates.filter { s -> fronts[s].none { it == null } }
+            val pool = full.ifEmpty { candidates }
+            return pool[rng.nextInt(pool.size)]
+        }
+
+        /** Un panier se défait : trois [good] sur une rangée vide, puis l'une d'elles repart ailleurs. */
+        private fun unclear(
+            good: Good,
+            remaining: Int,
+        ): Boolean {
+            val empties = (0 until n).filter { isEmpty(it) && buried[it].isEmpty() }
+            val buriable = (0 until n).filter { canBury(it) }
+            val mustBury = excess(remaining) > 0 || empties.isEmpty()
+            val y =
+                when {
+                    mustBury && buriable.isNotEmpty() -> pickFullest(buriable).also { bury(it) }
+                    empties.isNotEmpty() -> empties[rng.nextInt(empties.size)]
+                    else -> return false
+                }
+            fronts[y].fill(good)
+            val targets = (0 until n).filter { x -> x != y && fronts[x].any { it == null } && fronts[x].count { it == good } < 2 }
+            if (targets.isEmpty()) return false
+            val x = targets[rng.nextInt(targets.size)]
+            val p = rng.nextInt(Level.WIDTH)
+            fronts[y][p] = null
+            return place(good, x, Place(y, p), remaining - 1)
+        }
+
+        /** Un geste rejoué à l'envers : une marchandise quitte une rangée pour une place libre d'une autre. */
+        private fun reverseMove(remaining: Int) {
+            val sources =
+                (0 until n).filter { s ->
+                    val count = fronts[s].count { it != null }
+                    count > 0 && (count > 1 || buried[s].isEmpty())
+                }
+            if (sources.isEmpty()) return
+            val y = sources[rng.nextInt(sources.size)]
+            val positions = (0 until Level.WIDTH).filter { fronts[y][it] != null }
+            val p = positions[rng.nextInt(positions.size)]
+            val good = fronts[y][p]!!
+            val targets = (0 until n).filter { x -> x != y && fronts[x].any { it == null } && fronts[x].count { it == good } < 2 }
+            if (targets.isEmpty()) return
+            fronts[y][p] = null
+            place(good, targets[rng.nextInt(targets.size)], Place(y, p), remaining)
+        }
+
+        /** Pose [good] sur l'étagère [x] (en enterrant sa rangée si besoin ou par hasard) ; le geste avant va de [x] vers [to]. */
+        private fun place(
+            good: Good,
+            x: Int,
+            to: Place,
+            remaining: Int,
+        ): Boolean {
+            val wantsBury = excess(remaining) > 0 && rng.next() < BURY_CHANCE
+            if (canBury(x) && wantsBury && fronts[x].count { it == good } < Level.TRIO) bury(x)
+            val q = (0 until Level.WIDTH).filter { fronts[x][it] == null }
+            if (q.isEmpty()) return false
+            val at = q[rng.nextInt(q.size)]
+            fronts[x][at] = good
+            if (isTrio(x)) return false
+            moves += Move(Place(x, at), to)
+            return true
+        }
+
+        private fun <T> shuffled(items: List<T>): List<T> {
+            val list = items.toMutableList()
+            for (i in list.lastIndex downTo 1) {
+                val j = rng.nextInt(i + 1)
+                val t = list[i]
+                list[i] = list[j]
+                list[j] = t
+            }
+            return list
+        }
+    }
 }

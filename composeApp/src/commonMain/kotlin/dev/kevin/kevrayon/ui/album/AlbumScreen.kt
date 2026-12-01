@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kevin.kevrayon.domain.campaign.Campaign
-import dev.kevin.kevrayon.domain.model.Dest
+import dev.kevin.kevrayon.domain.model.Good
 import dev.kevin.kevrayon.presentation.album.AlbumUiState
 import dev.kevin.kevrayon.presentation.album.AlbumViewModel
 import dev.kevin.kevrayon.presentation.album.StageCard
@@ -43,14 +43,14 @@ import dev.kevin.kevrayon.resources.album_stamp_todo
 import dev.kevin.kevrayon.resources.album_title
 import dev.kevin.kevrayon.resources.back
 import dev.kevin.kevrayon.resources.stars
-import dev.kevin.kevrayon.ui.components.GareIcons
 import dev.kevin.kevrayon.ui.components.MenuScaffold
 import dev.kevin.kevrayon.ui.components.ProgressPill
-import dev.kevin.kevrayon.ui.game.drawPictogram
+import dev.kevin.kevrayon.ui.components.RayonIcons
+import dev.kevin.kevrayon.ui.game.drawGood
 import dev.kevin.kevrayon.ui.text.stageName
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.GareColors
-import dev.kevin.kevrayon.ui.theme.GareTheme
+import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import dev.kevin.kevrayon.ui.theme.colors
 import org.jetbrains.compose.resources.pluralStringResource
@@ -63,7 +63,7 @@ fun AlbumScreen(viewModel: AlbumViewModel = koinViewModel()) {
     AlbumScreenContent(state, viewModel::onBack)
 }
 
-/** Le carnet de route : une page par gare, tamponnée quand ses dix niveaux sont gagnés. */
+/** Le carnet du marché : une page par marché, tamponnée quand ses dix niveaux sont gagnés. */
 @Composable
 fun AlbumScreenContent(
     state: AlbumUiState,
@@ -77,11 +77,11 @@ fun AlbumScreenContent(
             Text(
                 pluralStringResource(Res.plurals.stars, state.stars, state.stars) + " · " +
                     pluralStringResource(Res.plurals.album_best_streak, state.bestStreak, state.bestStreak),
-                style = GareTheme.type.bodyStrong,
+                style = RayonTheme.type.bodyStrong,
             )
             state.stages.forEach { Stage(it) }
             if (state.beyond > 0) {
-                Text(pluralStringResource(Res.plurals.album_beyond, state.beyond, state.beyond), style = GareTheme.type.body)
+                Text(pluralStringResource(Res.plurals.album_beyond, state.beyond, state.beyond), style = RayonTheme.type.body)
             }
         }
     }
@@ -95,46 +95,46 @@ private fun Stage(card: StageCard) {
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (reached) GareColors.Paper else GareColors.SandDeep)
-            .border(Dimens.border, if (card.current) GareColors.Action else GareColors.SandLine, shape)
+            .background(if (reached) RayonColors.Paper else RayonColors.CreamDeep)
+            .border(Dimens.border, if (card.current) RayonColors.Action else RayonColors.Line, shape)
             .padding(Spacing.m)
-            .testTag("gare-${card.index}"),
+            .testTag("marche-${card.index}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         Stamp(card)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(stringResource(stageName(card.index)), style = GareTheme.type.heading)
+            Text(stringResource(stageName(card.index)), style = RayonTheme.type.heading)
             if (reached) {
                 ProgressPill(card.won / Campaign.STAGE.toFloat(), Modifier.fillMaxWidth())
                 Text(
                     stringResource(Res.string.album_progress, card.won, Campaign.STAGE) + " · " +
                         pluralStringResource(Res.plurals.stars, card.stars, card.stars),
-                    style = GareTheme.type.label,
+                    style = RayonTheme.type.label,
                 )
             } else {
-                Text(stringResource(Res.string.album_locked, card.index * Campaign.STAGE + 1), style = GareTheme.type.label)
+                Text(stringResource(Res.string.album_locked, card.index * Campaign.STAGE + 1), style = RayonTheme.type.label)
             }
         }
     }
 }
 
-/** Le tampon de la gare : à l'encre de sa couleur une fois gagné, en creux sinon. */
+/** Le tampon du marché : à l'encre de sa couleur une fois gagné, en creux sinon. */
 @Composable
 private fun Stamp(card: StageCard) {
-    val dest = Dest.entries[card.index % Dest.entries.size]
+    val good = Good.entries[card.index % Good.entries.size]
     val label = stringResource(if (card.stamped) Res.string.album_stamp_done else Res.string.album_stamp_todo)
     Box(Modifier.size(Dimens.stamp).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         if (card.stamped) {
             Canvas(Modifier.size(Dimens.stamp).rotate(STAMP_TILT).clearAndSetSemantics {}) {
                 val r = size.minDimension / 2
                 val c = Offset(size.width / 2, size.height / 2)
-                drawCircle(dest.colors.dark, r * OUTER, c, style = Stroke(r * RING))
-                drawCircle(dest.colors.dark, r * INNER, c, style = Stroke(r * THIN))
-                drawPictogram(dest, c, r, dest.colors.dark)
+                drawCircle(good.colors.dark, r * OUTER, c, style = Stroke(r * RING))
+                drawCircle(good.colors.dark, r * INNER, c, style = Stroke(r * THIN))
+                drawGood(good, c, r * GOOD_SIZE)
             }
         } else {
-            Icon(GareIcons.Lock, contentDescription = null, tint = GareColors.InkFaint, modifier = Modifier.size(Dimens.icon))
+            Icon(RayonIcons.Lock, contentDescription = null, tint = RayonColors.InkFaint, modifier = Modifier.size(Dimens.icon))
         }
     }
 }
@@ -144,3 +144,4 @@ private const val OUTER = 0.9f
 private const val INNER = 0.72f
 private const val RING = 0.1f
 private const val THIN = 0.04f
+private const val GOOD_SIZE = 1.1f

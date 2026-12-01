@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Banque de sons de Étals en pagaille, synthétisée hors ligne (déterministe).
+"""Banque de sons d'Étals en pagaille, synthétisée hors ligne (déterministe).
 
     python3 outils/sons.py      # régénère composeApp/src/commonMain/composeResources/files/sons/*.wav
 
@@ -78,37 +78,55 @@ def ecrire(name: str, samples: np.ndarray, peak: float = 0.85, rate: int = RATE)
 PENTA = [72, 74, 76, 79, 81, 84]  # do ré mi sol la do
 
 
-def monte() -> None:
-    """Un voyageur s'assoit : six notes qui montent, une par voyageur du même minibus."""
-    for i, midi in enumerate(PENTA):
-        ecrire(f"monte_{i}", lamelle(midi, 0.32), 0.7)
-
-
-def sortie() -> None:
-    """Un minibus démarre : petit ronflement de moteur qui monte, et un souffle."""
-    x = t(0.42)
-    f = 70 + 90 * (x / 0.42) ** 0.7
+def prise() -> None:
+    """On prend une marchandise : petit « tic » de bois léger qui monte."""
+    x = t(0.09)
+    f = 520 + 380 * x / 0.09
     phase = 2 * np.pi * np.cumsum(f) / RATE
-    moteur = (np.sign(np.sin(phase)) * 0.35 + np.sin(phase) * 0.65) * np.exp(-x * 3)
-    souffle = passe_bas(bruit(0.42), 0.12) * np.sin(np.pi * x / 0.42) ** 2
-    ecrire("sortie", passe_bas(moteur, 0.25) + 0.8 * souffle, 0.6)
+    ecrire("prise", np.sin(phase) * np.exp(-x * 45) + 0.25 * np.sin(phase * 2.7) * np.exp(-x * 90), 0.5)
 
 
-def depart() -> None:
-    """Un minibus plein s'en va : deux coups de klaxon joyeux, puis le souffle du départ."""
-    mix = np.zeros(int(0.62 * RATE))
-    for at, midi in ((0.0, 76), (0.13, 79)):
-        x = t(0.11)
-        f = hz(midi)
-        ton = (np.sin(2 * np.pi * f * x) + 0.5 * np.sin(2 * np.pi * f * 2 * x) + 0.25 * np.sin(2 * np.pi * f * 3 * x))
-        pose(mix, ton * np.minimum(1, x * 300) * np.minimum(1, (0.11 - x) * 200), at, 0.6)
-    x = t(0.36)
-    pose(mix, passe_bas(bruit(0.36), 0.2) * np.sin(np.pi * x / 0.36) ** 2 * np.linspace(0.3, 1, len(x)), 0.26, 0.5)
-    ecrire("depart", mix, 0.7)
+def pose_son() -> None:
+    """La marchandise se pose sur la planche : « toc » mat de calebasse."""
+    x = t(0.14)
+    f = 260 * np.exp(-x * 6) + 120
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    tap = passe_bas(bruit(0.14), 0.35) * np.exp(-x * 80)
+    ecrire("pose", np.sin(phase) * np.exp(-x * 30) + 0.4 * tap, 0.6)
+
+
+def panier() -> None:
+    """Un trio part au panier : une note de sanza par panier du même geste, plus un froissement d'osier."""
+    for i, midi in enumerate(PENTA):
+        x = t(0.36)
+        osier = passe_bas(bruit(0.36), 0.25) * np.exp(-x * 18) * 0.35
+        ecrire(f"panier_{i}", lamelle(midi, 0.36) + osier, 0.7)
+
+
+def avance() -> None:
+    """La rangée du fond glisse vers l'avant : un frottement doux qui monte, puis un petit choc."""
+    mix = np.zeros(int(0.32 * RATE))
+    x = t(0.24)
+    frottement = passe_bas(bruit(0.24), 0.08) * np.sin(np.pi * x / 0.24) ** 2
+    pose(mix, frottement, 0.0, 0.7)
+    y = t(0.1)
+    pose(mix, np.sin(2 * np.pi * 180 * y) * np.exp(-y * 40), 0.2, 0.6)
+    ecrire("avance", mix, 0.55)
+
+
+def cle() -> None:
+    """Une étagère se déverrouille : cliquetis de clé, puis deux notes qui s'ouvrent."""
+    mix = np.zeros(int(0.7 * RATE))
+    for at in (0.0, 0.05):
+        x = t(0.03)
+        pose(mix, np.sin(2 * np.pi * 3200 * x) * np.exp(-x * 160), at, 0.5)
+    pose(mix, lamelle(79, 0.4), 0.12, 0.8)
+    pose(mix, lamelle(84, 0.5), 0.22, 0.8)
+    ecrire("cle", mix, 0.7)
 
 
 def bloque() -> None:
-    """Minibus bloqué : un « bong » sourd et court, sans agressivité."""
+    """Étagère sous clé : un « bong » sourd et court, sans agressivité."""
     x = t(0.22)
     f = 150 * np.exp(-x * 9) + 70
     phase = 2 * np.pi * np.cumsum(f) / RATE
@@ -212,6 +230,6 @@ def musique() -> None:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for build in (monte, sortie, depart, bloque, annuler, indice, interface, victoire, echec, coffre, etoiles, musique):
+    for build in (prise, pose_son, panier, avance, cle, bloque, annuler, indice, interface, victoire, echec, coffre, etoiles, musique):
         build()
     print(f"{len(list(OUT.glob('*.wav')))} sons écrits dans {OUT}")

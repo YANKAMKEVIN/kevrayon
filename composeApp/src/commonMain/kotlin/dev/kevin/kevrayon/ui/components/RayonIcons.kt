@@ -6,10 +6,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
-import dev.kevin.kevrayon.ui.theme.GareColors
+import dev.kevin.kevrayon.ui.theme.RayonColors
 
 /** Icônes du jeu, en traits arrondis (dessinées en code : aucune dépendance d'icônes). */
-object GareIcons {
+object RayonIcons {
     val Back: ImageVector by lazy { stroke("retour", "M15 18l-6-6 6-6") }
     val Pause: ImageVector by lazy { stroke("pause", "M9 6v12", "M15 6v12") }
     val Undo: ImageVector by lazy { stroke("annuler", "M9 14L4 9l5-5", "M4 9h10a6 6 0 010 12h-3") }
@@ -32,6 +32,7 @@ object GareIcons {
     val Lock: ImageVector by lazy {
         stroke("cadenas", "M7 11h10a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6a2 2 0 012-2z", "M8 11V7a4 4 0 018 0v4")
     }
+    val Basket: ImageVector by lazy { stroke("panier", "M4 10h16l-2 9H6z", "M8 10a4 4 0 018 0", "M9.500 13v3", "M14.500 13v3") }
     val Check: ImageVector by lazy { stroke("fait", "M5 12.500l4.500 4.500L19 7.500") }
 
     val Star: ImageVector by lazy {
@@ -58,7 +59,7 @@ object GareIcons {
         paths.forEach {
             b.addPath(
                 pathData = addPathNodes(it),
-                stroke = SolidColor(GareColors.Ink),
+                stroke = SolidColor(RayonColors.Ink),
                 strokeLineWidth = 2.4f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
@@ -73,6 +74,6 @@ object GareIcons {
     ): ImageVector =
         ImageVector
             .Builder(name, 24.dp, 24.dp, 24f, 24f)
-            .addPath(pathData = addPathNodes(path), fill = SolidColor(GareColors.White))
+            .addPath(pathData = addPathNodes(path), fill = SolidColor(RayonColors.White))
             .build()
 }

@@ -1,194 +1,106 @@
 package dev.kevin.kevrayon.scene
 
-import dev.kevin.kevrayon.domain.model.Bus
-import dev.kevin.kevrayon.domain.model.Dir
 import dev.kevin.kevrayon.domain.model.Level
-import kotlin.math.PI
-import kotlin.math.floor
+import dev.kevin.kevrayon.domain.model.Place
 import kotlin.math.min
-import kotlin.math.sin
 
 data class Pt(
     val x: Float,
     val y: Float,
 )
 
-/** Où et comment dessiner un minibus : centre, cap (degrés, 0 = nez en haut), taille d'une case, opacité. */
-data class Placement(
-    val x: Float,
-    val y: Float,
-    val angle: Float,
-    val cell: Float,
-    val alpha: Float,
-)
-
 /**
- * Géométrie du plateau pour une surface de [width] x [height] pixels. De haut en bas, toujours au même
- * endroit : le quai (les minibus y entrent par le haut, nez vers la file), la file des voyageurs en
- * serpentin sur deux rangs, puis la cour.
+ * Géométrie du plateau pour une surface de [width] x [height] pixels : les étagères en une colonne
+ * (trois au plus) ou deux, centrées, toujours au même endroit. Chaque étagère a trois cases carrées de
+ * côté [slot] posées sur une planche ; la rangée de derrière se devine juste au-dessus.
  */
 class BoardGeometry(
     val width: Float,
     val height: Float,
-    private val level: Level,
+    level: Level,
 ) {
+    val shelves: Int = level.shelves.size
+    val columns: Int = if (shelves <= SINGLE_COLUMN) 1 else 2
+    val rows: Int = (shelves + columns - 1) / columns
     private val margin = width * MARGIN
-    val quayHeight: Float = height * QUAY_SHARE
-    val queueHeight: Float = height * QUEUE_SHARE
 
-    /** Taille d'une case de minibus à quai. */
-    val quayCell: Float = min(width / (level.slots * BAY_PITCH + 0.5f), quayHeight / (MAX_LEN + 0.15f))
-
-    /** Diamètre d'un voyageur. */
-    val token: Float = min(width / TOKENS_ACROSS, queueHeight / (QUEUE_ROWS + 0.3f))
-    private val tokenPitch = token * TOKEN_PITCH
-    val perRow: Int = floor((width - 2 * margin) / tokenPitch).toInt().coerceAtLeast(1)
-
-    /** Voyageurs de la file dessinés (les suivants sont comptés). */
-    val visible: Int = perRow * QUEUE_ROWS
-
-    val yardTopLimit: Float = quayHeight + queueHeight
-
-    /** Taille d'une case de la cour. */
-    val cell: Float =
+    /** Côté d'une case. */
+    val slot: Float =
         min(
-            min((width - 2 * margin) / level.width, (height - yardTopLimit - margin) / level.height),
-            width * MAX_CELL,
+            min(
+                (width - 2 * margin) / (columns * SHELF_SPAN + (columns - 1) * COLUMN_GAP),
+                (height - 2 * margin) / (rows * ROW_SPAN),
+            ),
+            width * MAX_SLOT,
         )
-    val yardWidth: Float = cell * level.width
-    val yardHeight: Float = cell * level.height
-    val yardLeft: Float = (width - yardWidth) / 2
-    val yardTop: Float = yardTopLimit + (height - yardTopLimit - margin - yardHeight) / 2
+    val shelfWidth: Float = slot * SHELF_SPAN
+    val rowHeight: Float = slot * ROW_SPAN
+    private val blockWidth = columns * shelfWidth + (columns - 1) * COLUMN_GAP * slot
+    private val left = (width - blockWidth) / 2
+    private val top = (height - rows * rowHeight) / 2
 
-    fun slotX(slot: Int): Float {
-        val pitch = quayCell * BAY_PITCH
-        return width / 2 + (slot - (level.slots - 1) / 2f) * pitch
-    }
+    fun column(shelf: Int): Int = shelf % columns
 
-    /** Centre du minibus [bus] garé dans la cour. */
-    fun yardCenter(bus: Bus): Pt {
-        val w = if (bus.dir.horizontal) bus.len else 1
-        val h = if (bus.dir.horizontal) 1 else bus.len
-        return Pt(yardLeft + (bus.x + w / 2f) * cell, yardTop + (bus.y + h / 2f) * cell)
-    }
+    fun row(shelf: Int): Int = shelf / columns
 
-    private fun dockedY(bus: Bus): Float = quayCell * QUAY_PAD + bus.len * quayCell / 2
+    /** Coin haut-gauche de l'étagère (planche et cases comprises). */
+    fun shelfLeft(shelf: Int): Float = left + column(shelf) * (shelfWidth + COLUMN_GAP * slot)
 
-    fun placement(
-        bus: Bus,
-        pose: BusPose,
-    ): Placement =
-        when (pose.phase) {
-            BusPhase.YARD -> parked(bus, if (pose.bump < 0) 0f else sin(pose.bump * PI.toFloat()) * BUMP * cell)
-            BusPhase.EXITING ->
-                if (pose.progress < EXIT_SPLIT) {
-                    val t = easeIn(pose.progress / EXIT_SPLIT)
-                    parked(bus, t * exitDistance(bus)).copy(alpha = (1f - (t - FADE_FROM) / (1f - FADE_FROM)).coerceIn(0f, 1f))
-                } else {
-                    val t = easeOut((pose.progress - EXIT_SPLIT) / (1f - EXIT_SPLIT))
-                    val from = -bus.len * quayCell
-                    Placement(slotX(pose.slot), from + (dockedY(bus) - from) * t, NOSE_DOWN, quayCell, (t * 3).coerceAtMost(1f))
-                }
-            BusPhase.DOCKED -> Placement(slotX(pose.slot), dockedY(bus), NOSE_DOWN, quayCell, 1f)
-            BusPhase.LEAVING -> {
-                val t = easeIn(pose.progress)
-                val to = -bus.len * quayCell
-                Placement(slotX(pose.slot), dockedY(bus) + (to - dockedY(bus)) * t, NOSE_DOWN, quayCell, 1f)
-            }
-            BusPhase.GONE -> Placement(slotX(pose.slot), -bus.len * quayCell, NOSE_DOWN, quayCell, 0f)
+    /** Haut des cases de la rangée de devant. */
+    fun slotTop(shelf: Int): Float = top + row(shelf) * rowHeight + slot * BACK_PEEK
+
+    /** Haut de la planche, sous les cases. */
+    fun plankTop(shelf: Int): Float = slotTop(shelf) + slot
+
+    /** Bord gauche de la case de [place]. */
+    fun cellLeft(place: Place): Float = shelfLeft(place.shelf) + slot * (PAD + place.pos)
+
+    fun center(place: Place): Pt = Pt(cellLeft(place) + slot * HALF, slotTop(place.shelf) + slot * HALF)
+
+    /** Centre de la marchandise de derrière, qui dépasse au-dessus de celle de devant. */
+    fun backCenter(place: Place): Pt = center(place).let { Pt(it.x, it.y - slot * BACK_PEEK) }
+
+    /** La place sous le point ([x], [y]), ou `null`. */
+    fun hit(
+        x: Float,
+        y: Float,
+    ): Place? {
+        for (s in 0 until shelves) {
+            val sy = slotTop(s)
+            if (y < sy - slot * BACK_PEEK || y > sy + slot * (1 + PLANK)) continue
+            val pos = ((x - shelfLeft(s)) / slot - PAD).toInt()
+            val inside = x >= shelfLeft(s) + slot * PAD && pos in 0 until Level.WIDTH
+            if (inside) return Place(s, pos)
         }
-
-    private fun parked(
-        bus: Bus,
-        forward: Float,
-    ): Placement {
-        val c = yardCenter(bus)
-        return Placement(c.x + bus.dir.dx * forward, c.y + bus.dir.dy * forward, angleOf(bus.dir), cell, 1f)
+        return null
     }
 
-    /** Distance pour sortir entièrement de la cour. */
-    private fun exitDistance(bus: Bus): Float {
-        val front = bus.front()
-        val cells =
-            when (bus.dir) {
-                Dir.N -> front.y
-                Dir.S -> level.height - 1 - front.y
-                Dir.W -> front.x
-                Dir.E -> level.width - 1 - front.x
-            }
-        return (cells + bus.len) * cell
-    }
-
-    /** Position du voyageur de rang [k] dans la file (0 = tête), fractionnaire pendant que la file avance. */
-    fun queuePoint(k: Float): Pt {
-        val clamped = k.coerceAtLeast(0f)
-        val i = floor(clamped).toInt()
-        val a = queueSlot(i)
-        val b = queueSlot(i + 1)
-        val t = clamped - i
-        return Pt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
-    }
-
-    private fun queueSlot(i: Int): Pt {
-        val row = i / perRow
-        val col = i % perRow
-        val span = (perRow - 1) * tokenPitch
-        val left = (width - span) / 2
-        val x = if (row % 2 == 0) left + col * tokenPitch else left + span - col * tokenPitch
-        return Pt(x, quayHeight + token * QUEUE_PAD + row * token * ROW_PITCH)
-    }
-
-    /** Position à l'écran du siège [seat] d'un minibus à quai (il y est garé nez en bas : l'arrière est en haut). */
-    fun seat(
-        bus: Bus,
-        slot: Int,
-        seat: Int,
-    ): Pt {
-        val local = seatLocal(bus.len, seat, quayCell)
-        return Pt(slotX(slot) - local.x, dockedY(bus) - local.y)
-    }
+    /** Où volent les paniers remplis : en haut à droite, vers le compteur. */
+    val basket: Pt = Pt(width - slot * HALF, -slot * HALF)
 
     companion object {
-        const val NOSE_DOWN = 180f
-        const val QUEUE_ROWS = 2
-        private const val MARGIN = 0.035f
-        private const val QUAY_SHARE = 0.2f
-        private const val QUEUE_SHARE = 0.165f
-        private const val BAY_PITCH = 1.3f
-        private const val MAX_LEN = 3
-        private const val TOKENS_ACROSS = 9.6f
-        private const val TOKEN_PITCH = 1.06f
-        private const val ROW_PITCH = 1.04f
-        private const val QUEUE_PAD = 0.68f
-        private const val QUAY_PAD = 0.08f
-        private const val MAX_CELL = 0.19f
-        private const val BUMP = 0.16f
-        private const val EXIT_SPLIT = 0.5f
-        private const val FADE_FROM = 0.55f
-        private const val SEAT_SPREAD = 0.42f
-        private const val SEAT_FIRST = 0.36f
-        private const val SEAT_PITCH = 0.5f
-
-        /**
-         * Siège [seat] dans le repère du minibus (centre à l'origine, nez vers le haut, [cell] par case) :
-         * deux sièges par rang, en partant de l'arrière.
-         */
-        fun seatLocal(
-            len: Int,
-            seat: Int,
-            cell: Float,
-        ): Pt = Pt((0.5f - seat % 2) * SEAT_SPREAD * cell, len * cell / 2 - (SEAT_FIRST + (seat / 2) * SEAT_PITCH) * cell)
-
-        fun angleOf(dir: Dir): Float =
-            when (dir) {
-                Dir.N -> 0f
-                Dir.E -> 90f
-                Dir.S -> 180f
-                Dir.W -> 270f
-            }
+        private const val SINGLE_COLUMN = 3
+        private const val MARGIN = 0.04f
+        private const val SHELF_SPAN = 3.4f
+        private const val PAD = 0.2f
+        private const val COLUMN_GAP = 0.45f
+        const val BACK_PEEK = 0.3f
+        const val PLANK = 0.22f
+        private const val ROW_SPAN = 1.72f
+        private const val MAX_SLOT = 0.22f
+        private const val HALF = 0.5f
 
         fun easeIn(t: Float): Float = t * t
 
         fun easeOut(t: Float): Float = 1f - (1f - t) * (1f - t)
+
+        /** Rebond à l'arrivée : dépasse un peu 1 puis s'y pose. */
+        fun backOut(t: Float): Float {
+            val c = BACK_OVERSHOOT
+            val u = t - 1f
+            return 1f + (c + 1f) * u * u * u + c * u * u
+        }
+
+        private const val BACK_OVERSHOOT = 1.7f
     }
 }

@@ -1,21 +1,22 @@
 package dev.kevin.kevrayon.domain
 
-import dev.kevin.kevrayon.BLOCKED_PAIR
-import dev.kevin.kevrayon.THREE_FREE
-import dev.kevin.kevrayon.bus
+import dev.kevin.kevrayon.ONE_MOVE
+import dev.kevin.kevrayon.WITH_DEPTH
+import dev.kevin.kevrayon.WITH_LOCK
 import dev.kevin.kevrayon.domain.model.Blocker
-import dev.kevin.kevrayon.domain.model.Cell
-import dev.kevin.kevrayon.domain.model.Dest
-import dev.kevin.kevrayon.domain.model.Dir
-import dev.kevin.kevrayon.domain.model.Docked
+import dev.kevin.kevrayon.domain.model.Good
 import dev.kevin.kevrayon.domain.model.Level
 import dev.kevin.kevrayon.domain.model.LossReason
+import dev.kevin.kevrayon.domain.model.Move
 import dev.kevin.kevrayon.domain.model.MoveEvent
 import dev.kevin.kevrayon.domain.model.MoveResult
+import dev.kevin.kevrayon.domain.model.Place
+import dev.kevin.kevrayon.domain.model.Shelf
 import dev.kevin.kevrayon.domain.model.Status
 import dev.kevin.kevrayon.domain.rules.Rules
+import dev.kevin.kevrayon.level
+import dev.kevin.kevrayon.mv
 import dev.kevin.kevrayon.play
-import dev.kevin.kevrayon.travelers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -26,138 +27,134 @@ import kotlin.test.assertTrue
 
 class RulesTest {
     @Test
-    fun `au depart tous les minibus sont dans la cour et le quai est vide`() {
-        val s = Rules.initial(BLOCKED_PAIR)
-        assertTrue(s.inYard(0) && s.inYard(1))
-        assertEquals(listOf(null, null), s.quay)
-        assertEquals(8, s.remaining)
-        assertEquals(Status.PLAYING, s.status)
-    }
-
-    @Test
-    fun `un niveau sans voyageur est deja gagne`() {
-        assertEquals(Status.WON, Rules.initial(Level(3, 3, emptyList(), emptyList(), 2)).status)
-    }
-
-    @Test
-    fun `un minibus occupe ses cases et son avant suit son sens de marche`() {
-        assertEquals(listOf(Cell(1, 0), Cell(2, 0), Cell(3, 0)), bus(0, 1, 0, Dir.E, Dest.PLAGE, len = 3).cells())
-        assertEquals(Cell(3, 0), bus(0, 1, 0, Dir.E, Dest.PLAGE, len = 3).front())
-        assertEquals(Cell(1, 0), bus(0, 1, 0, Dir.W, Dest.PLAGE, len = 3).front())
-        assertEquals(Cell(2, 3), bus(0, 2, 2, Dir.S, Dest.PLAGE).front())
-        assertEquals(Cell(2, 2), bus(0, 2, 2, Dir.N, Dest.PLAGE).front())
-        assertEquals(6, bus(0, 0, 0, Dir.E, Dest.PLAGE, len = 3).seats)
-    }
-
-    @Test
-    fun `un minibus barre par un autre ne sort pas et on sait par qui`() {
-        val s = Rules.initial(BLOCKED_PAIR)
-        assertEquals(Blocker.ByBus(1), Rules.blocker(s, 0))
-        assertNull(Rules.blocker(s, 1))
-        assertEquals(MoveResult.Blocked(0, Blocker.ByBus(1)), Rules.tap(s, 0))
-        assertEquals(listOf(1), Rules.exitable(s))
-    }
-
-    @Test
-    fun `un etal bloque comme un minibus`() {
-        val level = BLOCKED_PAIR.copy(blocks = setOf(Cell(3, 0)))
-        assertEquals(Blocker.ByStall(Cell(3, 0)), Rules.blocker(Rules.initial(level), 1))
-    }
-
-    @Test
-    fun `le minibus sorti se range a la premiere place et les voyageurs montent`() {
-        val moved = assertIs<MoveResult.Moved>(Rules.tap(Rules.initial(BLOCKED_PAIR), 1))
-        assertEquals(MoveEvent.Exited(1, 0), moved.events.first())
-        assertEquals(4, moved.events.count { it is MoveEvent.Boarded })
-        assertEquals(MoveEvent.Departed(1, 0), moved.events.last())
-        assertEquals(4, moved.state.served)
-        assertFalse(moved.state.inYard(1))
-        assertEquals(listOf(null, null), moved.state.quay)
-        assertNull(Rules.blocker(moved.state, 0))
-    }
-
-    @Test
-    fun `la partie est gagnee quand la file est vide`() {
-        val end = Rules.initial(BLOCKED_PAIR).play(1, 0)
-        assertEquals(Status.WON, end.status)
-        assertEquals(0, end.remaining)
-        assertEquals(MoveResult.Ignored, Rules.tap(end, 0))
-    }
-
-    @Test
-    fun `quai plein sans personne qui monte la partie est perdue`() {
-        val end = Rules.initial(THREE_FREE).play(0, 1)
-        assertEquals(Status.LOST, end.status)
-        assertEquals(LossReason.QUAY_FULL, end.loss)
-        assertEquals(listOf(Docked(0, 0), Docked(1, 0)), end.quay)
-    }
-
-    @Test
-    fun `suivre la file gagne avec deux places`() {
-        assertEquals(Status.WON, Rules.initial(THREE_FREE).play(2, 1, 0).status)
-    }
-
-    @Test
-    fun `le voyageur monte dans le minibus le plus rempli de sa destination`() {
-        val level =
-            Level(
-                4,
-                4,
-                listOf(bus(0, 0, 0, Dir.W, Dest.PLAGE), bus(1, 0, 1, Dir.W, Dest.MARCHE), bus(2, 0, 2, Dir.W, Dest.PLAGE)),
-                travelers(Dest.PLAGE to 2, Dest.MARCHE to 4, Dest.PLAGE to 6),
-                slots = 3,
-            )
-        val s = Rules.initial(level).play(0, 2)
-        assertEquals(listOf(Docked(0, 2), Docked(2, 0), null), s.quay)
-        val moved = assertIs<MoveResult.Moved>(Rules.tap(s, 1))
-        // Les Plage suivants finissent d'abord le minibus 0 (déjà à moitié plein), puis remplissent le 2.
-        val boarded = moved.events.filterIsInstance<MoveEvent.Boarded>().map { it.busId }
-        assertEquals(listOf(1, 1, 1, 1, 0, 0, 2, 2, 2, 2), boarded)
+    fun `un geste fait trois pareilles - elles partent au panier et c'est gagne`() {
+        val start = Rules.initial(level(ONE_MOVE))
+        assertEquals(Status.PLAYING, start.status)
+        assertEquals(1, start.remaining)
+        assertEquals(3, start.freePlaces)
+        val moved = assertIs<MoveResult.Moved>(Rules.play(start, mv(1, 1, 0, 2)))
+        assertEquals(
+            listOf(MoveEvent.Moved(Place(1, 1), Place(0, 2), Good.MANGUE), MoveEvent.Cleared(0, Good.MANGUE)),
+            moved.events,
+        )
         assertEquals(Status.WON, moved.state.status)
+        assertEquals(1, moved.state.trios)
+        assertTrue(moved.state.fronts.all { it.isEmpty })
     }
 
     @Test
-    fun `toucher un minibus deja sorti ou inconnu est ignore`() {
-        val s = Rules.initial(BLOCKED_PAIR).play(1)
-        assertEquals(MoveResult.Ignored, Rules.tap(s, 1))
-        assertEquals(MoveResult.Ignored, Rules.tap(s, 9))
-        assertEquals(MoveResult.Ignored, Rules.tap(s, -1))
+    fun `les gestes sans objet sont ignores`() {
+        val s = Rules.initial(level(ONE_MOVE))
+        listOf(
+            mv(0, 0, 0, 2),
+            mv(1, 0, 0, 2),
+            mv(1, 1, 0, 0),
+            mv(5, 0, 0, 2),
+            mv(1, 1, 0, 3),
+        ).forEach { assertEquals(MoveResult.Ignored, Rules.play(s, it), "$it") }
+        val won = s.play(mv(1, 1, 0, 2))
+        assertEquals(MoveResult.Ignored, Rules.play(won, mv(0, 0, 1, 0)))
+        assertFalse(Rules.isLegal(won, mv(0, 0, 1, 0)))
+        assertTrue(Rules.moves(won).isEmpty())
     }
 
     @Test
-    fun `une cour ou plus rien ne peut sortir est perdue`() {
-        // Deux minibus face à face, un troisième libre qui ne sert pas la tête de file.
-        val level =
-            Level(
-                4,
-                3,
-                listOf(bus(0, 0, 0, Dir.E, Dest.PLAGE), bus(1, 2, 0, Dir.W, Dest.PLAGE), bus(2, 0, 2, Dir.W, Dest.MARCHE)),
-                travelers(Dest.PLAGE to 8, Dest.MARCHE to 4),
-                slots = 3,
+    fun `vider le devant fait avancer la rangee de derriere`() {
+        val start = Rules.initial(level(WITH_DEPTH))
+        assertEquals(1, start.behind(0))
+        assertEquals(listOf(Good.MANGUE, Good.MANGUE, null), start.next(0))
+        val moved = assertIs<MoveResult.Moved>(Rules.play(start, mv(0, 0, 1, 2)))
+        assertEquals(
+            listOf(
+                MoveEvent.Moved(Place(0, 0), Place(1, 2), Good.PIMENT),
+                MoveEvent.Cleared(1, Good.PIMENT),
+                MoveEvent.Advanced(0, 1),
+            ),
+            moved.events,
+        )
+        val s = moved.state
+        assertEquals(1, s.fronts[0].depth)
+        assertEquals(0, s.behind(0))
+        assertNull(s.next(0))
+        assertEquals(Status.WON, s.play(mv(2, 0, 0, 2)).status)
+    }
+
+    @Test
+    fun `une etagere sous cle refuse les gestes puis s'ouvre au premier panier`() {
+        val start = Rules.initial(level(WITH_LOCK))
+        assertTrue(start.isLocked(2))
+        assertEquals(1, start.missing(2))
+        val into = assertIs<MoveResult.Blocked>(Rules.play(start, mv(3, 0, 2, 2)))
+        assertEquals(Blocker.Locked(2, 1), into.by)
+        assertEquals(Blocker.Locked(2, 1), Rules.blocker(start, mv(2, 0, 3, 1)))
+        assertTrue(Rules.moves(start).none { it.from.shelf == 2 || it.to.shelf == 2 })
+        val moved = assertIs<MoveResult.Moved>(Rules.play(start, mv(1, 0, 0, 2)))
+        assertTrue(MoveEvent.Unlocked(2) in moved.events)
+        assertFalse(moved.state.isLocked(2))
+        assertEquals(0, moved.state.missing(2))
+        assertEquals(Status.WON, moved.state.play(mv(3, 0, 2, 2)).status)
+    }
+
+    @Test
+    fun `plus aucune place libre - c'est perdu`() {
+        val s = Rules.initial(level("V|ab.|c../bca|abc")).play(mv(1, 0, 0, 2))
+        assertEquals(Status.LOST, s.status)
+        assertEquals(LossReason.FULL, s.loss)
+        assertEquals(0, s.freePlaces)
+    }
+
+    @Test
+    fun `tout est sous cle - rien ne bouge et c'est perdu`() {
+        val s = Rules.initial(level("V|ab.|1:abb/a.."))
+        assertEquals(Status.LOST, s.status)
+        assertEquals(LossReason.STUCK, s.loss)
+    }
+
+    @Test
+    fun `les gestes possibles n'ont pas de doublon`() {
+        val s = Rules.initial(level("V|aa.|b..|..."))
+        // Deux mangues pareilles sur l'étagère 0 : un seul geste par étagère d'arrivée.
+        assertEquals(
+            setOf(mv(0, 0, 1, 1), mv(0, 0, 2, 0), mv(1, 0, 0, 2), mv(1, 0, 2, 0)),
+            Rules.moves(s).toSet(),
+        )
+        Rules.moves(s).forEach { assertTrue(Rules.isLegal(s, it)) }
+    }
+
+    @Test
+    fun `un niveau incoherent est refuse avec sa raison`() {
+        val row = listOf(Good.MANGUE, null, null)
+        val cases =
+            mapOf(
+                "vide" to Level(emptyList()),
+                "trop" to Level(List(Level.MAX_SHELVES + 1) { Shelf(listOf(row)) }),
+                "sans rangée" to Level(listOf(Shelf(emptyList()))),
+                "rangée courte" to Level(listOf(Shelf(listOf(listOf(Good.MANGUE))))),
+                "rangée vide au fond" to Level(listOf(Shelf(listOf(row, listOf(null, null, null))))),
+                "devant vide" to Level(listOf(Shelf(listOf(listOf(null, null, null), row)))),
+                "trio tout fait" to Level(listOf(Shelf(listOf(List(3) { Good.ANANAS })))),
+                "pas par trois" to level("V|aa.|..."),
+                "clé" to level("V|aa.|9:a.."),
             )
-        val end = Rules.initial(level).play(2)
-        assertEquals(Status.LOST, end.status)
-        assertEquals(LossReason.STUCK, end.loss)
+        cases.forEach { (name, lvl) -> assertNotNull(Rules.validate(lvl), name) }
+        listOf(ONE_MOVE, WITH_DEPTH, WITH_LOCK).forEach { assertNull(Rules.validate(level(it)), it) }
     }
 
     @Test
-    fun `la validation refuse les niveaux incoherents`() {
-        assertNull(Rules.validate(BLOCKED_PAIR))
-        assertNotNull(Rules.validate(BLOCKED_PAIR.copy(queue = travelers(Dest.PLAGE to 4))))
-        assertNotNull(Rules.validate(BLOCKED_PAIR.copy(slots = 0)))
-        assertNotNull(Rules.validate(BLOCKED_PAIR.copy(width = 3)))
-        assertNotNull(Rules.validate(BLOCKED_PAIR.copy(blocks = setOf(Cell(0, 2)))))
-        assertNotNull(Rules.validate(BLOCKED_PAIR.copy(buses = BLOCKED_PAIR.buses.reversed())))
-        val overlap = BLOCKED_PAIR.copy(buses = listOf(BLOCKED_PAIR.buses[0], bus(1, 1, 2, Dir.N, Dest.MARCHE)))
-        assertNotNull(Rules.validate(overlap))
+    fun `un geste se code en un entier et se relit`() {
+        val m = Move(Place(11, 2), Place(3, 1))
+        assertEquals(m, Move.decode(m.encode()))
+        assertNull(Move.decode(-1))
+        assertNull(Move.decode(64 * 64))
+        assertEquals(Good.PAGNE, Good.of('f'))
+        assertNull(Good.of('z'))
     }
 
     @Test
-    fun `busAt retrouve le minibus d'une case tant qu'il est dans la cour`() {
-        val s = Rules.initial(BLOCKED_PAIR)
-        assertEquals(0, Rules.busAt(s, Cell(1, 2)))
-        assertEquals(1, Rules.busAt(s, Cell(3, 2)))
-        assertNull(Rules.busAt(s, Cell(2, 2)))
-        assertNull(Rules.busAt(s.play(1), Cell(3, 2)))
+    fun `le niveau compte ses marchandises - ses paniers et ses sortes`() {
+        val l = level(WITH_DEPTH)
+        assertEquals(6, l.goods)
+        assertEquals(2, l.trios)
+        assertEquals(listOf(Good.MANGUE, Good.PIMENT), l.kinds)
     }
 }

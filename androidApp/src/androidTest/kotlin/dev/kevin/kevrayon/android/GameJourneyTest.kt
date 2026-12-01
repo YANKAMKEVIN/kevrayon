@@ -13,7 +13,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.kevin.kevrayon.domain.campaign.Campaign
 import dev.kevin.kevrayon.domain.model.GameState
+import dev.kevin.kevrayon.domain.model.Level
+import dev.kevin.kevrayon.domain.model.Move
 import dev.kevin.kevrayon.domain.model.MoveResult
+import dev.kevin.kevrayon.domain.model.Place
 import dev.kevin.kevrayon.domain.model.Status
 import dev.kevin.kevrayon.domain.rules.Rules
 import dev.kevin.kevrayon.domain.solver.Solver
@@ -27,7 +30,7 @@ import java.io.File
 
 /**
  * Parcours complet sur un vrai Android : accueil, premier niveau gagné en un geste, niveaux suivants,
- * minibus bloqué, échec annulé, retour système (pause), reprise après fermeture, carnet et réglages.
+ * glisser une marchandise, échec annulé, retour système (pause), reprise après fermeture, carnet et réglages.
  * Mesure le temps jusqu'au premier geste et prend une capture à chaque étape (récupérées par la CI).
  */
 @RunWith(AndroidJUnit4::class)
@@ -73,22 +76,38 @@ class GameJourneyTest {
         File(dir, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
     }
 
+    private fun tagOf(place: Place) = "place-${place.shelf}-${place.pos}"
+
+    /** Un geste au toucher : la marchandise, puis la place où la poser. */
+    private fun play(move: Move) {
+        rule.tap(tagOf(move.from))
+        rule.tap(tagOf(move.to))
+    }
+
     private fun win(number: Int) {
-        Solver.solve(Rules.initial(Campaign.level(number))).moves.forEach { rule.tap("bus-$it") }
+        Solver.solve(Rules.initial(Campaign.level(number))).moves.forEach { play(it) }
         rule.waitTag("victoire")
     }
 
-    private fun losingLine(
-        state: GameState,
-        depth: Int,
-    ): List<Int>? {
-        if (state.status == Status.LOST) return emptyList()
-        if (depth == 0 || state.status != Status.PLAYING) return null
-        for (id in Rules.exitable(state)) {
-            val next = (Rules.tap(state, id) as MoveResult.Moved).state
-            losingLine(next, depth - 1)?.let { return listOf(id) + it }
+    /** Une suite de gestes qui mène à l'échec : les pires gestes d'abord, sans repasser par une position vue. */
+    private fun losingLine(level: Level): List<Move>? {
+        val seen = HashSet<String>()
+        var budget = LOSS_BUDGET
+
+        fun search(
+            state: GameState,
+            depth: Int,
+        ): List<Move>? {
+            if (state.status == Status.LOST) return emptyList()
+            if (depth == 0 || state.status != Status.PLAYING || budget-- <= 0) return null
+            if (!seen.add(state.fronts.toString())) return null
+            for (move in Solver.ordered(state).reversed()) {
+                val next = (Rules.play(state, move) as MoveResult.Moved).state
+                search(next, depth - 1)?.let { return listOf(move) + it }
+            }
+            return null
         }
-        return null
+        return search(Rules.initial(level), LOSS_DEPTH)
     }
 
     @Test
@@ -97,20 +116,21 @@ class GameJourneyTest {
         rule.waitTag("ecran-accueil")
         capture("01-accueil")
         rule.tap("jouer")
-        rule.waitTag("bus-0")
+        rule.waitTag("place-0-0")
         val firstGesture = SystemClock.elapsedRealtime() - launchedAt
         assertTrue("Premier geste possible après $firstGesture ms", firstGesture < FIRST_GESTURE_MS)
         capture("02-niveau-1")
-        rule.tap("bus-0")
+        play(Move(Place(1, 1), Place(0, 2)))
         rule.waitTag("victoire")
         capture("03-victoire")
         rule.tap("suivant")
         rule.waitGone("victoire")
 
-        // Niveau 2 : toucher un minibus bloqué l'explique.
-        val two = Rules.initial(Campaign.level(2))
-        rule.tap("bus-${two.level.buses.first { !Rules.canExit(two, it.id) }.id}")
-        capture("04-bloque")
+        // Niveau 2 : une marchandise tenue est mise en avant avant d'être posée.
+        val two = Solver.solve(Rules.initial(Campaign.level(2))).moves
+        rule.tap(tagOf(two.first().from))
+        capture("04-tenue")
+        rule.tap(tagOf(two.first().from))
         win(2)
         rule.tap("suivant")
         rule.waitGone("victoire")
@@ -123,7 +143,7 @@ class GameJourneyTest {
         rule.waitGone("victoire")
 
         // Niveau 5 : échec, expliqué, annulé d'un toucher.
-        checkNotNull(losingLine(Rules.initial(Campaign.level(LOSS_LEVEL)), LOSS_DEPTH)).forEach { rule.tap("bus-$it") }
+        checkNotNull(losingLine(Campaign.level(LOSS_LEVEL))).forEach { play(it) }
         rule.waitTag("echec")
         capture("06-echec")
         rule.tap("annuler-dernier")
@@ -135,7 +155,7 @@ class GameJourneyTest {
 
         // Niveau 6 : un coup, retour système (pause), puis l'appli se ferme et reprend la partie.
         val six = Solver.solve(Rules.initial(Campaign.level(LOSS_LEVEL + 1))).moves
-        rule.tap("bus-${six.first()}")
+        play(six.first())
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitTag("pause-fenetre")
         capture("07-pause")
@@ -146,9 +166,8 @@ class GameJourneyTest {
         rule.waitTag("ecran-accueil")
         rule.tap("jouer")
         rule.waitTag("ecran-partie")
-        assertTrue("La partie en cours a repris", !rule.exists("bus-${six.first()}"))
         capture("09-reprise")
-        six.drop(1).forEach { rule.tap("bus-$it") }
+        six.drop(1).forEach { play(it) }
         rule.waitTag("victoire")
         rule.tap("victoire-accueil")
         rule.waitTag("ecran-accueil")
@@ -172,6 +191,7 @@ class GameJourneyTest {
         const val FIRST_GESTURE_MS = 10_000L
         const val LAST_LESSON = 4
         const val LOSS_LEVEL = 5
-        const val LOSS_DEPTH = 8
+        const val LOSS_DEPTH = 40
+        const val LOSS_BUDGET = 20_000
     }
 }
