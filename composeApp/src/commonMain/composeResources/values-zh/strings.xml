@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">返回</string>
+    <string name="loading">小伙计正在整理摊位…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">继续第 %1$d 关</string>
+    <string name="home_daily_locked">第 %1$d 关起开放每日摊位</string>
+    <string name="home_daily_done">每日摊位已完成</string>
+    <string name="home_daily_pitch">每天一个摊位，人人相同</string>
+    <plurals name="stars">
+        <item quantity="other">%1$d 颗星</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="other">再过 %1$d 关开宝箱</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="other">连续 %1$d 天</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">街坊集市</string>
+    <string name="stage_1">水果市场</string>
+    <string name="stage_2">港口市场</string>
+    <string name="stage_3">花布市场</string>
+    <string name="stage_4">夜市</string>
+    <string name="stage_5">大集市</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">芒果</string>
+    <string name="good_ananas">菠萝</string>
+    <string name="good_piment">辣椒</string>
+    <string name="good_coco">椰子</string>
+    <string name="good_bissap">一瓶洛神花茶</string>
+    <string name="good_pagne">花布</string>
+    <string name="good_calebasse">葫芦瓢</string>
+    <string name="good_poisson">熏鱼</string>
+    <string name="good_avocat">牛油果</string>
+    <string name="place_empty">空位</string>
+    <string name="place_locked">已上锁</string>
+    <string name="place_selected">已拿起</string>
+
+    <!-- Partie -->
+    <string name="game_level">第 %1$d 关</string>
+    <string name="game_daily">每日摊位</string>
+    <string name="game_hard">难关</string>
+    <string name="game_beyond">路的尽头之外</string>
+    <string name="game_pause">暂停</string>
+    <string name="game_remaining_short">篮子</string>
+    <plurals name="game_remaining">
+        <item quantity="other">还要装满 %1$d 个篮子</item>
+    </plurals>
+    <string name="tool_undo">撤销</string>
+    <string name="tool_hint">提示</string>
+    <string name="tool_restart">重玩</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">把芒果拖到空位上：三个相同的就会装进篮子。</string>
+    <string name="lesson_sort">腾出位置：把每样货物和同类放在一起。</string>
+    <string name="lesson_depth">清空货架前排：后排就会往前挪。</string>
+    <string name="lesson_undo">拿不准？撤销免费且不限次数。</string>
+    <string name="hint_completes">把“%1$s”和它的两个同伴放一起：又满一篮。</string>
+    <string name="hint_reveals">移走“%1$s”：前排清空，后排往前挪。</string>
+    <string name="hint_pairs">把“%1$s”放到它的同伴旁边。</string>
+    <string name="hint_room">移走“%1$s”：后面需要腾出位置。</string>
+    <string name="hint_none">这里没什么可提示的：你来决定。</string>
+    <string name="dead_end">从这里已经没法全部清空了。撤销一步吧！</string>
+    <plurals name="blocked_locked">
+        <item quantity="other">已上锁：再装满 %1$d 个篮子就能打开。</item>
+    </plurals>
+    <string name="room_last">只剩一个空位了！</string>
+    <string name="upcoming">第 %1$d 关：%2$s</string>
+    <string name="feature_locks">上锁的货架</string>
+    <string name="feature_hidden">后排盖着的货箱</string>
+    <string name="feature_deep">更深的摊位</string>
+
+    <!-- Pause -->
+    <string name="pause_title">暂停</string>
+    <string name="pause_saved">你的进度已保存，每一步都在。</string>
+    <string name="pause_resume">继续</string>
+    <string name="pause_restart">重新开始</string>
+    <string name="pause_home">主页</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">摊位整齐！</string>
+    <string name="win_title_1">全部卖光！</string>
+    <string name="win_title_2">好货色！</string>
+    <string name="win_title_3">篮子满满！</string>
+    <string name="win_title_4">生意兴隆！</string>
+    <string name="win_title_5">集市笑开颜！</string>
+    <string name="win_title_6">分得真好！</string>
+    <string name="win_title_7">金牌小伙计！</string>
+    <string name="win_praise_3">不靠提示也没撤销：完美。</string>
+    <string name="win_praise_2">一次提示都没用：干得漂亮。</string>
+    <string name="win_praise_1">摊位清空，靠了点小帮助。</string>
+    <plurals name="win_moves">
+        <item quantity="other">共用 %1$d 步全部理好。</item>
+    </plurals>
+    <string name="win_chest_open">宝箱打开了！“%1$s”印章收进了你的册子。</string>
+    <string name="win_unlock">下一关：%1$s。</string>
+    <string name="win_continue">继续</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">没地方了！</string>
+    <string name="lost_full_text">打开的货架都满了，却凑不出三个相同的。</string>
+    <string name="lost_stuck_title">全卡住了！</string>
+    <string name="lost_stuck_text">没有能移动的了：剩下的都上了锁。</string>
+    <string name="lost_undo">撤销上一步</string>
+    <string name="lost_restart">重新开始</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">设置</string>
+    <string name="settings_music">音乐</string>
+    <string name="settings_sfx">音效</string>
+    <string name="settings_haptics">振动</string>
+    <string name="how_title">玩法</string>
+    <string name="how_1">把一件货物拖到另一个货架的空位上（或先点货物，再点空位）。</string>
+    <string name="how_2">同一货架上三个相同的货物会装进篮子。清空所有摊位即可获胜。</string>
+    <string name="how_3">货架前排空了，后排就会往前挪。上锁的货架在装满几个篮子后打开。</string>
+    <string name="how_4">撤销、提示和重新开始都免费且不限次数。</string>
+    <string name="settings_fair">这里没有强制广告，没有体力，不用等待，无需账号。全部离线可玩。</string>
+    <string name="settings_reset">清除我的进度</string>
+    <string name="settings_reset_confirm">再点一次即全部清除</string>
+    <string name="settings_version">版本 %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">集市册子</string>
+    <string name="album_progress">%1$d / %2$d 关</string>
+    <string name="album_locked">第 %1$d 关开放</string>
+    <string name="album_stamp_done">已获得印章</string>
+    <string name="album_stamp_todo">待获得印章</string>
+    <plurals name="album_best_streak">
+        <item quantity="other">最长连续：%1$d 天</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="other">另在路的尽头之外赢了 %1$d 关。</item>
+    </plurals>
+    <string name="settings_language">语言</string>
+    <string name="language_device">手机语言</string>
+</resources>

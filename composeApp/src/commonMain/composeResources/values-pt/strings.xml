@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Voltar</string>
+    <string name="loading">O ajudante está arrumando a banca…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Retomar o nível %1$d</string>
+    <string name="home_daily_locked">Banca do dia a partir do nível %1$d</string>
+    <string name="home_daily_done">Banca do dia concluída</string>
+    <string name="home_daily_pitch">Uma banca por dia, a mesma para todos</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d estrela</item>
+        <item quantity="other">%1$d estrelas</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Baú em %1$d nível</item>
+        <item quantity="other">Baú em %1$d níveis</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d dia seguido</item>
+        <item quantity="other">%1$d dias seguidos</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">Mercado do bairro</string>
+    <string name="stage_1">Mercado das frutas</string>
+    <string name="stage_2">Mercado do porto</string>
+    <string name="stage_3">Mercado dos tecidos</string>
+    <string name="stage_4">Mercado noturno</string>
+    <string name="stage_5">Grande mercado</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">Manga</string>
+    <string name="good_ananas">Abacaxi</string>
+    <string name="good_piment">Pimenta</string>
+    <string name="good_coco">Coco</string>
+    <string name="good_bissap">Garrafa de bissap</string>
+    <string name="good_pagne">Tecido estampado</string>
+    <string name="good_calebasse">Cabaça</string>
+    <string name="good_poisson">Peixe defumado</string>
+    <string name="good_avocat">Abacate</string>
+    <string name="place_empty">Lugar livre</string>
+    <string name="place_locked">trancado</string>
+    <string name="place_selected">na mão</string>
+
+    <!-- Partie -->
+    <string name="game_level">Nível %1$d</string>
+    <string name="game_daily">Banca do dia</string>
+    <string name="game_hard">Nível difícil</string>
+    <string name="game_beyond">Além da estrada</string>
+    <string name="game_pause">Pausa</string>
+    <string name="game_remaining_short">cestos</string>
+    <plurals name="game_remaining">
+        <item quantity="one">%1$d cesto para encher</item>
+        <item quantity="other">%1$d cestos para encher</item>
+    </plurals>
+    <string name="tool_undo">Desfazer</string>
+    <string name="tool_hint">Dica</string>
+    <string name="tool_restart">Jogar de novo</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Deslize a manga para o lugar livre: três iguais vão para o cesto.</string>
+    <string name="lesson_sort">Abra espaço: junte cada mercadoria com as iguais.</string>
+    <string name="lesson_depth">Esvazie a frente de uma prateleira: a fileira de trás avança.</string>
+    <string name="lesson_undo">Na dúvida? Desfazer é grátis e sem limite.</string>
+    <string name="hint_completes">Coloque «%1$s» com os dois iguais: mais um cesto.</string>
+    <string name="hint_reveals">Mova «%1$s»: a frente esvazia e a fileira de trás avança.</string>
+    <string name="hint_pairs">Coloque «%1$s» ao lado do seu par.</string>
+    <string name="hint_room">Mova «%1$s»: você vai precisar de espaço para o que vem.</string>
+    <string name="hint_none">Nada a sugerir aqui: a escolha é sua.</string>
+    <string name="dead_end">Daqui não dá mais para esvaziar tudo. Desfaça um movimento!</string>
+    <plurals name="blocked_locked">
+        <item quantity="one">Trancada: encha mais %1$d cesto para abrir.</item>
+        <item quantity="other">Trancada: encha mais %1$d cestos para abrir.</item>
+    </plurals>
+    <string name="room_last">Só resta um lugar livre!</string>
+    <string name="upcoming">Nível %1$d: %2$s</string>
+    <string name="feature_locks">as prateleiras trancadas</string>
+    <string name="feature_hidden">os caixotes do fundo, fechados</string>
+    <string name="feature_deep">as bancas fundas</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Pausa</string>
+    <string name="pause_saved">Sua partida está guardada, movimento a movimento.</string>
+    <string name="pause_resume">Continuar</string>
+    <string name="pause_restart">Recomeçar</string>
+    <string name="pause_home">Início</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Banca arrumada!</string>
+    <string name="win_title_1">Tudo vendido!</string>
+    <string name="win_title_2">Bela mercadoria!</string>
+    <string name="win_title_3">Cestos cheios!</string>
+    <string name="win_title_4">Bom negócio!</string>
+    <string name="win_title_5">O mercado sorri!</string>
+    <string name="win_title_6">Bem separado!</string>
+    <string name="win_title_7">Ajudante de ouro!</string>
+    <string name="win_praise_3">Sem ajuda e sem voltar atrás: perfeito.</string>
+    <string name="win_praise_2">Sem nenhuma dica: muito bem.</string>
+    <string name="win_praise_1">Banca esvaziada, com uma ajudinha.</string>
+    <plurals name="win_moves">
+        <item quantity="one">Tudo arrumado em %1$d movimento.</item>
+        <item quantity="other">Tudo arrumado em %1$d movimentos.</item>
+    </plurals>
+    <string name="win_chest_open">Baú aberto! O carimbo «%1$s» entra no seu caderno.</string>
+    <string name="win_unlock">No próximo nível: %1$s.</string>
+    <string name="win_continue">Continuar</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">Sem espaço!</string>
+    <string name="lost_full_text">Todas as prateleiras abertas estão cheias e nada forma um trio.</string>
+    <string name="lost_stuck_title">Tudo travado!</string>
+    <string name="lost_stuck_text">Não há mais nada para mover: o que sobrou está trancado.</string>
+    <string name="lost_undo">Desfazer o último movimento</string>
+    <string name="lost_restart">Recomeçar</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_music">Música</string>
+    <string name="settings_sfx">Efeitos sonoros</string>
+    <string name="settings_haptics">Vibração</string>
+    <string name="how_title">Como jogar</string>
+    <string name="how_1">Deslize uma mercadoria para um lugar livre de outra prateleira (ou toque nela e depois no lugar).</string>
+    <string name="how_2">Três iguais na mesma prateleira vão para o cesto. Esvazie todas as bancas para vencer.</string>
+    <string name="how_3">Quando a frente de uma prateleira fica vazia, a fileira de trás avança. As prateleiras trancadas abrem depois de alguns cestos.</string>
+    <string name="how_4">Desfazer, as dicas e recomeçar são grátis e sem limite.</string>
+    <string name="settings_fair">Aqui não há anúncios obrigatórios, vidas, espera nem conta. Tudo funciona offline.</string>
+    <string name="settings_reset">Apagar meu progresso</string>
+    <string name="settings_reset_confirm">Toque de novo para apagar tudo</string>
+    <string name="settings_version">Versão %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">Caderno do mercado</string>
+    <string name="album_progress">%1$d / %2$d níveis</string>
+    <string name="album_locked">Abre no nível %1$d</string>
+    <string name="album_stamp_done">Carimbo ganho</string>
+    <string name="album_stamp_todo">Carimbo a ganhar</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">melhor sequência: %1$d dia</item>
+        <item quantity="other">melhor sequência: %1$d dias</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">E %1$d nível vencido além da estrada.</item>
+        <item quantity="other">E %1$d níveis vencidos além da estrada.</item>
+    </plurals>
+    <string name="settings_language">Idioma</string>
+    <string name="language_device">Idioma do telefone</string>
+</resources>

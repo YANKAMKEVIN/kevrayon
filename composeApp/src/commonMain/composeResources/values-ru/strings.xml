@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Назад</string>
+    <string name="loading">Помощник раскладывает прилавок…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Продолжить уровень %1$d</string>
+    <string name="home_daily_locked">Прилавок дня — с уровня %1$d</string>
+    <string name="home_daily_done">Прилавок дня пройден</string>
+    <string name="home_daily_pitch">Один прилавок в день, для всех одинаковый</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d звезда</item>
+        <item quantity="few">%1$d звезды</item>
+        <item quantity="many">%1$d звёзд</item>
+        <item quantity="other">%1$d звезды</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Сундук через %1$d уровень</item>
+        <item quantity="few">Сундук через %1$d уровня</item>
+        <item quantity="many">Сундук через %1$d уровней</item>
+        <item quantity="other">Сундук через %1$d уровня</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">Рынок по соседству</string>
+    <string name="stage_1">Фруктовый рынок</string>
+    <string name="stage_2">Портовый рынок</string>
+    <string name="stage_3">Рынок тканей</string>
+    <string name="stage_4">Ночной рынок</string>
+    <string name="stage_5">Большой рынок</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">Манго</string>
+    <string name="good_ananas">Ананас</string>
+    <string name="good_piment">Перец чили</string>
+    <string name="good_coco">Кокос</string>
+    <string name="good_bissap">Бутылка биссапа</string>
+    <string name="good_pagne">Ткань с узором</string>
+    <string name="good_calebasse">Калебас</string>
+    <string name="good_poisson">Копчёная рыба</string>
+    <string name="good_avocat">Авокадо</string>
+    <string name="place_empty">Свободное место</string>
+    <string name="place_locked">под замком</string>
+    <string name="place_selected">в руке</string>
+
+    <!-- Partie -->
+    <string name="game_level">Уровень %1$d</string>
+    <string name="game_daily">Прилавок дня</string>
+    <string name="game_hard">Трудный уровень</string>
+    <string name="game_beyond">За дорогой</string>
+    <string name="game_pause">Пауза</string>
+    <string name="game_remaining_short">корзины</string>
+    <plurals name="game_remaining">
+        <item quantity="one">Осталась %1$d корзина</item>
+        <item quantity="few">Осталось %1$d корзины</item>
+        <item quantity="many">Осталось %1$d корзин</item>
+        <item quantity="other">Осталось %1$d корзины</item>
+    </plurals>
+    <string name="tool_undo">Отменить</string>
+    <string name="tool_hint">Подсказка</string>
+    <string name="tool_restart">Заново</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Перетащи манго на свободное место: три одинаковых уходят в корзину.</string>
+    <string name="lesson_sort">Освободи место: ставь каждый товар к таким же.</string>
+    <string name="lesson_depth">Освободи передний ряд полки: задний ряд выдвинется вперёд.</string>
+    <string name="lesson_undo">Сомневаешься? Отмена бесплатна и без ограничений.</string>
+    <string name="hint_completes">Поставь «%1$s» к двум таким же: ещё одна корзина.</string>
+    <string name="hint_reveals">Передвинь «%1$s»: передний ряд освободится, и задний выдвинется.</string>
+    <string name="hint_pairs">Поставь «%1$s» рядом с таким же.</string>
+    <string name="hint_room">Передвинь «%1$s»: дальше понадобится место.</string>
+    <string name="hint_none">Тут подсказать нечего: решай сам.</string>
+    <string name="dead_end">Отсюда всё уже не разобрать. Отмени ход!</string>
+    <plurals name="blocked_locked">
+        <item quantity="one">Под замком: заполни ещё %1$d корзину, чтобы открыть.</item>
+        <item quantity="few">Под замком: заполни ещё %1$d корзины, чтобы открыть.</item>
+        <item quantity="many">Под замком: заполни ещё %1$d корзин, чтобы открыть.</item>
+        <item quantity="other">Под замком: заполни ещё %1$d корзины, чтобы открыть.</item>
+    </plurals>
+    <string name="room_last">Осталось одно свободное место!</string>
+    <string name="upcoming">Уровень %1$d: %2$s</string>
+    <string name="feature_locks">полки под замком</string>
+    <string name="feature_hidden">закрытые ящики в глубине</string>
+    <string name="feature_deep">глубокие прилавки</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Пауза</string>
+    <string name="pause_saved">Игра сохранена, ход за ходом.</string>
+    <string name="pause_resume">Продолжить</string>
+    <string name="pause_restart">Начать заново</string>
+    <string name="pause_home">Главная</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Прилавок в порядке!</string>
+    <string name="win_title_1">Всё распродано!</string>
+    <string name="win_title_2">Отличный товар!</string>
+    <string name="win_title_3">Корзины полны!</string>
+    <string name="win_title_4">Удачная торговля!</string>
+    <string name="win_title_5">Рынок улыбается!</string>
+    <string name="win_title_6">Ловко разложено!</string>
+    <string name="win_title_7">Золотой помощник!</string>
+    <string name="win_praise_3">Без подсказок и без отмен: идеально.</string>
+    <string name="win_praise_2">Ни одной подсказки: отлично сыграно.</string>
+    <string name="win_praise_1">Прилавок пуст, с небольшой помощью.</string>
+    <plurals name="win_moves">
+        <item quantity="one">Всё разложено за %1$d ход.</item>
+        <item quantity="few">Всё разложено за %1$d хода.</item>
+        <item quantity="many">Всё разложено за %1$d ходов.</item>
+        <item quantity="other">Всё разложено за %1$d хода.</item>
+    </plurals>
+    <string name="win_chest_open">Сундук открыт! Печать «%1$s» попадает в твой блокнот.</string>
+    <string name="win_unlock">На следующем уровне: %1$s.</string>
+    <string name="win_continue">Дальше</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">Нет места!</string>
+    <string name="lost_full_text">Все открытые полки заполнены, а трёх одинаковых нет.</string>
+    <string name="lost_stuck_title">Всё застряло!</string>
+    <string name="lost_stuck_text">Двигать больше нечего: всё, что осталось, под замком.</string>
+    <string name="lost_undo">Отменить последний ход</string>
+    <string name="lost_restart">Начать заново</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_music">Музыка</string>
+    <string name="settings_sfx">Звуки</string>
+    <string name="settings_haptics">Вибрация</string>
+    <string name="how_title">Как играть</string>
+    <string name="how_1">Перетащи товар на свободное место другой полки (или коснись товара, а потом места).</string>
+    <string name="how_2">Три одинаковых товара на одной полке уходят в корзину. Освободи все прилавки, чтобы победить.</string>
+    <string name="how_3">Когда передний ряд полки пуст, задний ряд выдвигается вперёд. Полки под замком открываются после нескольких корзин.</string>
+    <string name="how_4">Отмена, подсказки и новый старт бесплатны и без ограничений.</string>
+    <string name="settings_fair">Здесь нет навязанной рекламы, жизней, ожидания и аккаунта. Всё работает без интернета.</string>
+    <string name="settings_reset">Стереть мой прогресс</string>
+    <string name="settings_reset_confirm">Коснись ещё раз, чтобы всё стереть</string>
+    <string name="settings_version">Версия %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">Рыночный блокнот</string>
+    <string name="album_progress">%1$d / %2$d уровней</string>
+    <string name="album_locked">Откроется на уровне %1$d</string>
+    <string name="album_stamp_done">Печать получена</string>
+    <string name="album_stamp_todo">Печать ещё впереди</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">лучшая серия: %1$d день</item>
+        <item quantity="few">лучшая серия: %1$d дня</item>
+        <item quantity="many">лучшая серия: %1$d дней</item>
+        <item quantity="other">лучшая серия: %1$d дня</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">И ещё %1$d уровень пройден за дорогой.</item>
+        <item quantity="few">И ещё %1$d уровня пройдено за дорогой.</item>
+        <item quantity="many">И ещё %1$d уровней пройдено за дорогой.</item>
+        <item quantity="other">И ещё %1$d уровня пройдено за дорогой.</item>
+    </plurals>
+    <string name="settings_language">Язык</string>
+    <string name="language_device">Язык телефона</string>
+</resources>

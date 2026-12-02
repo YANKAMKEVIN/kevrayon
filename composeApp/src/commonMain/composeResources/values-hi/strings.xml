@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">वापस</string>
+    <string name="loading">छोटू दुकान सजा रहा है…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">लेवल %1$d फिर से शुरू करें</string>
+    <string name="home_daily_locked">आज की दुकान लेवल %1$d से</string>
+    <string name="home_daily_done">आज की दुकान पूरी</string>
+    <string name="home_daily_pitch">हर दिन एक दुकान, सबके लिए एक जैसी</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d सितारा</item>
+        <item quantity="other">%1$d सितारे</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">%1$d लेवल बाद संदूक</item>
+        <item quantity="other">%1$d लेवल बाद संदूक</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">लगातार %1$d दिन</item>
+        <item quantity="other">लगातार %1$d दिन</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">मोहल्ले का बाज़ार</string>
+    <string name="stage_1">फल मंडी</string>
+    <string name="stage_2">बंदरगाह का बाज़ार</string>
+    <string name="stage_3">कपड़ा बाज़ार</string>
+    <string name="stage_4">रात का बाज़ार</string>
+    <string name="stage_5">बड़ा बाज़ार</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">आम</string>
+    <string name="good_ananas">अनानास</string>
+    <string name="good_piment">मिर्च</string>
+    <string name="good_coco">नारियल</string>
+    <string name="good_bissap">बिस्साप की बोतल</string>
+    <string name="good_pagne">छापेदार कपड़ा</string>
+    <string name="good_calebasse">लौकी का कटोरा</string>
+    <string name="good_poisson">धुएँ में सुखाई मछली</string>
+    <string name="good_avocat">एवोकाडो</string>
+    <string name="place_empty">खाली जगह</string>
+    <string name="place_locked">ताले में</string>
+    <string name="place_selected">हाथ में</string>
+
+    <!-- Partie -->
+    <string name="game_level">लेवल %1$d</string>
+    <string name="game_daily">आज की दुकान</string>
+    <string name="game_hard">कठिन लेवल</string>
+    <string name="game_beyond">रास्ते के पार</string>
+    <string name="game_pause">रोकें</string>
+    <string name="game_remaining_short">टोकरियाँ</string>
+    <plurals name="game_remaining">
+        <item quantity="one">%1$d टोकरी भरनी है</item>
+        <item quantity="other">%1$d टोकरियाँ भरनी हैं</item>
+    </plurals>
+    <string name="tool_undo">वापस लें</string>
+    <string name="tool_hint">संकेत</string>
+    <string name="tool_restart">फिर खेलें</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">आम को खाली जगह पर खिसकाएँ: तीन एक जैसे टोकरी में चले जाते हैं।</string>
+    <string name="lesson_sort">जगह बनाएँ: हर सामान को उसके जैसों के साथ रखें।</string>
+    <string name="lesson_depth">शेल्फ़ का आगे वाला हिस्सा खाली करें: पीछे की कतार आगे आ जाती है।</string>
+    <string name="lesson_undo">शक है? वापस लेना मुफ़्त है और बेहिसाब।</string>
+    <string name="hint_completes">“%1$s” को उसके दो जोड़ीदारों के साथ रखें: एक और टोकरी।</string>
+    <string name="hint_reveals">“%1$s” को हटाएँ: आगे खाली होगा और पीछे की कतार आगे आएगी।</string>
+    <string name="hint_pairs">“%1$s” को उसके जोड़ीदार के पास रखें।</string>
+    <string name="hint_room">“%1$s” को हटाएँ: आगे के लिए जगह चाहिए।</string>
+    <string name="hint_none">यहाँ कोई सुझाव नहीं: आप ही चुनें।</string>
+    <string name="dead_end">यहाँ से सब खाली करना अब मुमकिन नहीं। एक चाल वापस लें!</string>
+    <plurals name="blocked_locked">
+        <item quantity="one">ताले में: खोलने के लिए %1$d और टोकरी भरें।</item>
+        <item quantity="other">ताले में: खोलने के लिए %1$d और टोकरियाँ भरें।</item>
+    </plurals>
+    <string name="room_last">बस एक खाली जगह बची है!</string>
+    <string name="upcoming">लेवल %1$d: %2$s</string>
+    <string name="feature_locks">ताले वाले शेल्फ़</string>
+    <string name="feature_hidden">पीछे के बंद क्रेट</string>
+    <string name="feature_deep">गहरी दुकानें</string>
+
+    <!-- Pause -->
+    <string name="pause_title">रुका हुआ</string>
+    <string name="pause_saved">आपका खेल हर चाल के साथ सहेजा गया है।</string>
+    <string name="pause_resume">जारी रखें</string>
+    <string name="pause_restart">फिर से शुरू करें</string>
+    <string name="pause_home">होम</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">दुकान सज गई!</string>
+    <string name="win_title_1">सब बिक गया!</string>
+    <string name="win_title_2">बढ़िया माल!</string>
+    <string name="win_title_3">टोकरियाँ भरीं!</string>
+    <string name="win_title_4">खूब कमाई!</string>
+    <string name="win_title_5">बाज़ार मुस्कुराया!</string>
+    <string name="win_title_6">क्या छँटाई है!</string>
+    <string name="win_title_7">सबसे होनहार छोटू!</string>
+    <string name="win_praise_3">न मदद, न कोई चाल वापस: शानदार।</string>
+    <string name="win_praise_2">एक भी संकेत नहीं: बहुत खूब।</string>
+    <string name="win_praise_1">दुकान खाली, थोड़ी मदद के साथ।</string>
+    <plurals name="win_moves">
+        <item quantity="one">सब कुछ %1$d चाल में सजा दिया।</item>
+        <item quantity="other">सब कुछ %1$d चालों में सजा दिया।</item>
+    </plurals>
+    <string name="win_chest_open">संदूक खुल गया! “%1$s” की मुहर आपकी डायरी में जुड़ गई।</string>
+    <string name="win_unlock">अगले लेवल में: %1$s।</string>
+    <string name="win_continue">आगे बढ़ें</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">जगह नहीं बची!</string>
+    <string name="lost_full_text">सारे खुले शेल्फ़ भरे हैं और तीन एक जैसे कहीं नहीं।</string>
+    <string name="lost_stuck_title">सब अटक गया!</string>
+    <string name="lost_stuck_text">हिलाने को कुछ नहीं बचा: जो बचा है वह ताले में है।</string>
+    <string name="lost_undo">आखिरी चाल वापस लें</string>
+    <string name="lost_restart">फिर से शुरू करें</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_music">संगीत</string>
+    <string name="settings_sfx">ध्वनि प्रभाव</string>
+    <string name="settings_haptics">कंपन</string>
+    <string name="how_title">कैसे खेलें</string>
+    <string name="how_1">किसी सामान को दूसरे शेल्फ़ की खाली जगह पर खिसकाएँ (या सामान छुएँ, फिर जगह छुएँ)।</string>
+    <string name="how_2">एक ही शेल्फ़ पर तीन एक जैसे सामान टोकरी में चले जाते हैं। जीतने के लिए सारी दुकानें खाली करें।</string>
+    <string name="how_3">जब शेल्फ़ का आगे वाला हिस्सा खाली हो, पीछे की कतार आगे आ जाती है। ताले वाले शेल्फ़ कुछ टोकरियों के बाद खुलते हैं।</string>
+    <string name="how_4">वापस लेना, संकेत और फिर से शुरू करना मुफ़्त और बेहिसाब हैं।</string>
+    <string name="settings_fair">यहाँ न ज़बरदस्ती के विज्ञापन, न जानें, न इंतज़ार, न खाता। सब कुछ ऑफ़लाइन चलता है।</string>
+    <string name="settings_reset">मेरी प्रगति मिटाएँ</string>
+    <string name="settings_reset_confirm">सब मिटाने के लिए फिर से छुएँ</string>
+    <string name="settings_version">संस्करण %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">बाज़ार की डायरी</string>
+    <string name="album_progress">%1$d / %2$d लेवल</string>
+    <string name="album_locked">लेवल %1$d पर खुलेगा</string>
+    <string name="album_stamp_done">मुहर मिल गई</string>
+    <string name="album_stamp_todo">मुहर पानी है</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">सबसे लंबी लड़ी: %1$d दिन</item>
+        <item quantity="other">सबसे लंबी लड़ी: %1$d दिन</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">और रास्ते के पार %1$d लेवल जीता।</item>
+        <item quantity="other">और रास्ते के पार %1$d लेवल जीते।</item>
+    </plurals>
+    <string name="settings_language">भाषा</string>
+    <string name="language_device">फ़ोन की भाषा</string>
+</resources>

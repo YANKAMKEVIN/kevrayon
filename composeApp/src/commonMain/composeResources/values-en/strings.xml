@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="loading">The shop helper is tidying the stall…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Resume level %1$d</string>
+    <string name="home_daily_locked">Stall of the day from level %1$d</string>
+    <string name="home_daily_done">Stall of the day complete</string>
+    <string name="home_daily_pitch">One stall a day, the same for everyone</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Chest in %1$d level</item>
+        <item quantity="other">Chest in %1$d levels</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">Neighbourhood Market</string>
+    <string name="stage_1">Fruit Market</string>
+    <string name="stage_2">Harbour Market</string>
+    <string name="stage_3">Cloth Market</string>
+    <string name="stage_4">Night Market</string>
+    <string name="stage_5">Grand Market</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">Mango</string>
+    <string name="good_ananas">Pineapple</string>
+    <string name="good_piment">Chilli pepper</string>
+    <string name="good_coco">Coconut</string>
+    <string name="good_bissap">Bottle of bissap</string>
+    <string name="good_pagne">Wax-print cloth</string>
+    <string name="good_calebasse">Calabash</string>
+    <string name="good_poisson">Smoked fish</string>
+    <string name="good_avocat">Avocado</string>
+    <string name="place_empty">Free spot</string>
+    <string name="place_locked">locked</string>
+    <string name="place_selected">in hand</string>
+
+    <!-- Partie -->
+    <string name="game_level">Level %1$d</string>
+    <string name="game_daily">Stall of the day</string>
+    <string name="game_hard">Tough level</string>
+    <string name="game_beyond">Beyond the road</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_remaining_short">baskets</string>
+    <plurals name="game_remaining">
+        <item quantity="one">%1$d basket to fill</item>
+        <item quantity="other">%1$d baskets to fill</item>
+    </plurals>
+    <string name="tool_undo">Undo</string>
+    <string name="tool_hint">Hint</string>
+    <string name="tool_restart">Replay</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Slide the mango onto the free spot: three alike go into the basket.</string>
+    <string name="lesson_sort">Make room: put each item with its matches.</string>
+    <string name="lesson_depth">Clear the front of a shelf: the row behind moves up.</string>
+    <string name="lesson_undo">Not sure? Undo is free and unlimited.</string>
+    <string name="hint_completes">Put “%1$s” with its two matches: one more basket.</string>
+    <string name="hint_reveals">Move “%1$s”: the front clears and the row behind moves up.</string>
+    <string name="hint_pairs">Put “%1$s” next to its match.</string>
+    <string name="hint_room">Move “%1$s”: you’ll need room for what comes next.</string>
+    <string name="hint_none">Nothing to suggest here: your call.</string>
+    <string name="dead_end">No way to clear everything from here. Undo a move!</string>
+    <plurals name="blocked_locked">
+        <item quantity="one">Locked: fill %1$d more basket to open it.</item>
+        <item quantity="other">Locked: fill %1$d more baskets to open it.</item>
+    </plurals>
+    <string name="room_last">Only one free spot left!</string>
+    <string name="upcoming">Level %1$d: %2$s</string>
+    <string name="feature_locks">locked shelves</string>
+    <string name="feature_hidden">closed crates at the back</string>
+    <string name="feature_deep">deep stalls</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Pause</string>
+    <string name="pause_saved">Your game is saved, move by move.</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_restart">Start over</string>
+    <string name="pause_home">Home</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Stall sorted!</string>
+    <string name="win_title_1">Sold out!</string>
+    <string name="win_title_2">Fine goods!</string>
+    <string name="win_title_3">Baskets full!</string>
+    <string name="win_title_4">Good business!</string>
+    <string name="win_title_5">The market’s smiling!</string>
+    <string name="win_title_6">Nicely sorted!</string>
+    <string name="win_title_7">Star helper!</string>
+    <string name="win_praise_3">No help, no going back: perfect.</string>
+    <string name="win_praise_2">Not a single hint: well played.</string>
+    <string name="win_praise_1">Stall cleared, with a little help.</string>
+    <plurals name="win_moves">
+        <item quantity="one">All sorted in %1$d move.</item>
+        <item quantity="other">All sorted in %1$d moves.</item>
+    </plurals>
+    <string name="win_chest_open">Chest open! The “%1$s” stamp joins your notebook.</string>
+    <string name="win_unlock">Next level: %1$s.</string>
+    <string name="win_continue">Continue</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">Out of room!</string>
+    <string name="lost_full_text">Every open shelf is full and nothing makes three alike.</string>
+    <string name="lost_stuck_title">All stuck!</string>
+    <string name="lost_stuck_text">Nothing left to move: what remains is locked.</string>
+    <string name="lost_undo">Undo the last move</string>
+    <string name="lost_restart">Start over</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_music">Music</string>
+    <string name="settings_sfx">Sound effects</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="how_title">How to play</string>
+    <string name="how_1">Slide an item to a free spot on another shelf (or tap it, then tap the spot).</string>
+    <string name="how_2">Three alike on the same shelf go into the basket. Clear every stall to win.</string>
+    <string name="how_3">When the front of a shelf is empty, the row behind moves up. Locked shelves open after a few baskets.</string>
+    <string name="how_4">Undo, hints and starting over are free and unlimited.</string>
+    <string name="settings_fair">No forced ads, no lives, no waiting, no account. Everything works offline.</string>
+    <string name="settings_reset">Erase my progress</string>
+    <string name="settings_reset_confirm">Tap again to erase everything</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">Market notebook</string>
+    <string name="album_progress">%1$d / %2$d levels</string>
+    <string name="album_locked">Opens at level %1$d</string>
+    <string name="album_stamp_done">Stamp earned</string>
+    <string name="album_stamp_todo">Stamp to earn</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">best streak: %1$d day</item>
+        <item quantity="other">best streak: %1$d days</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">And %1$d level won beyond the road.</item>
+        <item quantity="other">And %1$d levels won beyond the road.</item>
+    </plurals>
+    <string name="settings_language">Language</string>
+    <string name="language_device">Phone language</string>
+</resources>
