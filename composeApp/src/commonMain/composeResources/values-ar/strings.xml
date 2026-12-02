@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">رجوع</string>
+    <string name="loading">الصبي يرتّب البسطة…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">تابع المستوى %1$d</string>
+    <string name="home_daily_locked">بسطة اليوم من المستوى %1$d</string>
+    <string name="home_daily_done">أكملت بسطة اليوم</string>
+    <string name="home_daily_pitch">بسطة كل يوم، هي نفسها للجميع</string>
+    <plurals name="stars">
+        <item quantity="zero">%1$d نجمة</item>
+        <item quantity="one">نجمة واحدة</item>
+        <item quantity="two">نجمتان</item>
+        <item quantity="few">%1$d نجوم</item>
+        <item quantity="many">%1$d نجمة</item>
+        <item quantity="other">%1$d نجمة</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="zero">صندوق بعد %1$d مستوى</item>
+        <item quantity="one">صندوق بعد مستوى واحد</item>
+        <item quantity="two">صندوق بعد مستويين</item>
+        <item quantity="few">صندوق بعد %1$d مستويات</item>
+        <item quantity="many">صندوق بعد %1$d مستوى</item>
+        <item quantity="other">صندوق بعد %1$d مستوى</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="zero">%1$d يوم متتالٍ</item>
+        <item quantity="one">يوم واحد متتالٍ</item>
+        <item quantity="two">يومان متتاليان</item>
+        <item quantity="few">%1$d أيام متتالية</item>
+        <item quantity="many">%1$d يومًا متتاليًا</item>
+        <item quantity="other">%1$d يوم متتالٍ</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">سوق الحي</string>
+    <string name="stage_1">سوق الفواكه</string>
+    <string name="stage_2">سوق الميناء</string>
+    <string name="stage_3">سوق الأقمشة</string>
+    <string name="stage_4">السوق الليلي</string>
+    <string name="stage_5">السوق الكبير</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">مانجو</string>
+    <string name="good_ananas">أناناس</string>
+    <string name="good_piment">فلفل حار</string>
+    <string name="good_coco">جوز الهند</string>
+    <string name="good_bissap">زجاجة كركديه</string>
+    <string name="good_pagne">قماش مزخرف</string>
+    <string name="good_calebasse">قرعة يابسة</string>
+    <string name="good_poisson">سمك مدخّن</string>
+    <string name="good_avocat">أفوكادو</string>
+    <string name="place_empty">مكان فارغ</string>
+    <string name="place_locked">مقفل</string>
+    <string name="place_selected">في اليد</string>
+
+    <!-- Partie -->
+    <string name="game_level">المستوى %1$d</string>
+    <string name="game_daily">بسطة اليوم</string>
+    <string name="game_hard">مستوى صعب</string>
+    <string name="game_beyond">ما وراء الطريق</string>
+    <string name="game_pause">إيقاف مؤقت</string>
+    <string name="game_remaining_short">سلال</string>
+    <plurals name="game_remaining">
+        <item quantity="zero">%1$d سلة للملء</item>
+        <item quantity="one">بقيت سلة واحدة للملء</item>
+        <item quantity="two">بقيت سلتان للملء</item>
+        <item quantity="few">بقيت %1$d سلال للملء</item>
+        <item quantity="many">بقيت %1$d سلة للملء</item>
+        <item quantity="other">بقيت %1$d سلة للملء</item>
+    </plurals>
+    <string name="tool_undo">تراجع</string>
+    <string name="tool_hint">تلميح</string>
+    <string name="tool_restart">أعد اللعب</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">اسحب المانجو إلى المكان الفارغ: ثلاث متشابهة تذهب إلى السلة.</string>
+    <string name="lesson_sort">أفسح المكان: ضع كل بضاعة مع مثيلاتها.</string>
+    <string name="lesson_depth">أفرغ واجهة الرف: يتقدّم الصف الذي خلفه.</string>
+    <string name="lesson_undo">مترددًا؟ التراجع مجاني وبلا حدود.</string>
+    <string name="hint_completes">ضع «%1$s» مع مثيليها: سلة أخرى.</string>
+    <string name="hint_reveals">حرّك «%1$s»: تفرغ الواجهة ويتقدّم الصف الذي خلفها.</string>
+    <string name="hint_pairs">ضع «%1$s» بجانب مثيلها.</string>
+    <string name="hint_room">حرّك «%1$s»: ستحتاج إلى مكان لما يلي.</string>
+    <string name="hint_none">لا شيء أنصح به هنا: القرار لك.</string>
+    <string name="dead_end">لم يعد ممكنًا إفراغ كل شيء من هنا. تراجع عن حركة!</string>
+    <plurals name="blocked_locked">
+        <item quantity="zero">مقفل: املأ %1$d سلة أخرى لفتحه.</item>
+        <item quantity="one">مقفل: املأ سلة واحدة أخرى لفتحه.</item>
+        <item quantity="two">مقفل: املأ سلتين أخريين لفتحه.</item>
+        <item quantity="few">مقفل: املأ %1$d سلال أخرى لفتحه.</item>
+        <item quantity="many">مقفل: املأ %1$d سلة أخرى لفتحه.</item>
+        <item quantity="other">مقفل: املأ %1$d سلة أخرى لفتحه.</item>
+    </plurals>
+    <string name="room_last">بقي مكان فارغ واحد فقط!</string>
+    <string name="upcoming">المستوى %1$d: %2$s</string>
+    <string name="feature_locks">الرفوف المقفلة</string>
+    <string name="feature_hidden">الصناديق المغلقة في الخلف</string>
+    <string name="feature_deep">البسطات العميقة</string>
+
+    <!-- Pause -->
+    <string name="pause_title">إيقاف مؤقت</string>
+    <string name="pause_saved">لعبتك محفوظة، حركة بحركة.</string>
+    <string name="pause_resume">متابعة</string>
+    <string name="pause_restart">ابدأ من جديد</string>
+    <string name="pause_home">الرئيسية</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">البسطة مرتّبة!</string>
+    <string name="win_title_1">بيع كل شيء!</string>
+    <string name="win_title_2">بضاعة جميلة!</string>
+    <string name="win_title_3">السلال ممتلئة!</string>
+    <string name="win_title_4">تجارة رابحة!</string>
+    <string name="win_title_5">السوق يبتسم!</string>
+    <string name="win_title_6">ترتيب رائع!</string>
+    <string name="win_title_7">صبي من ذهب!</string>
+    <string name="win_praise_3">بلا مساعدة ولا تراجع: ممتاز.</string>
+    <string name="win_praise_2">دون أي تلميح: أحسنت.</string>
+    <string name="win_praise_1">أُفرغت البسطة، مع قليل من المساعدة.</string>
+    <plurals name="win_moves">
+        <item quantity="zero">رتّبت كل شيء في %1$d حركة.</item>
+        <item quantity="one">رتّبت كل شيء في حركة واحدة.</item>
+        <item quantity="two">رتّبت كل شيء في حركتين.</item>
+        <item quantity="few">رتّبت كل شيء في %1$d حركات.</item>
+        <item quantity="many">رتّبت كل شيء في %1$d حركة.</item>
+        <item quantity="other">رتّبت كل شيء في %1$d حركة.</item>
+    </plurals>
+    <string name="win_chest_open">فُتح الصندوق! انضم ختم «%1$s» إلى دفترك.</string>
+    <string name="win_unlock">في المستوى التالي: %1$s.</string>
+    <string name="win_continue">متابعة</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">لا مكان!</string>
+    <string name="lost_full_text">كل الرفوف المفتوحة ممتلئة ولا يوجد ثلاث متشابهة.</string>
+    <string name="lost_stuck_title">كل شيء عالق!</string>
+    <string name="lost_stuck_text">لا شيء يمكن تحريكه: ما تبقى مقفل.</string>
+    <string name="lost_undo">تراجع عن آخر حركة</string>
+    <string name="lost_restart">ابدأ من جديد</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_music">الموسيقى</string>
+    <string name="settings_sfx">المؤثرات الصوتية</string>
+    <string name="settings_haptics">الاهتزاز</string>
+    <string name="how_title">طريقة اللعب</string>
+    <string name="how_1">اسحب بضاعة إلى مكان فارغ في رف آخر (أو المسها ثم المس المكان).</string>
+    <string name="how_2">ثلاث بضائع متشابهة على الرف نفسه تذهب إلى السلة. أفرغ كل البسطات لتفوز.</string>
+    <string name="how_3">حين تفرغ واجهة الرف، يتقدّم الصف الذي خلفها. تُفتح الرفوف المقفلة بعد بضع سلال.</string>
+    <string name="how_4">التراجع والتلميح والبدء من جديد مجانية وبلا حدود.</string>
+    <string name="settings_fair">هنا لا إعلانات مفروضة ولا أرواح ولا انتظار ولا حساب. كل شيء يعمل دون اتصال.</string>
+    <string name="settings_reset">امسح تقدّمي</string>
+    <string name="settings_reset_confirm">المس مرة أخرى لمسح كل شيء</string>
+    <string name="settings_version">الإصدار %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">دفتر السوق</string>
+    <string name="album_progress">%1$d / %2$d مستوى</string>
+    <string name="album_locked">يُفتح في المستوى %1$d</string>
+    <string name="album_stamp_done">ختم مكتسب</string>
+    <string name="album_stamp_todo">ختم لم يُكسب بعد</string>
+    <plurals name="album_best_streak">
+        <item quantity="zero">أفضل سلسلة: %1$d يوم</item>
+        <item quantity="one">أفضل سلسلة: يوم واحد</item>
+        <item quantity="two">أفضل سلسلة: يومان</item>
+        <item quantity="few">أفضل سلسلة: %1$d أيام</item>
+        <item quantity="many">أفضل سلسلة: %1$d يومًا</item>
+        <item quantity="other">أفضل سلسلة: %1$d يوم</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="zero">و%1$d مستوى رُبح ما وراء الطريق.</item>
+        <item quantity="one">ومستوى واحد رُبح ما وراء الطريق.</item>
+        <item quantity="two">ومستويان رُبحا ما وراء الطريق.</item>
+        <item quantity="few">و%1$d مستويات رُبحت ما وراء الطريق.</item>
+        <item quantity="many">و%1$d مستوى رُبح ما وراء الطريق.</item>
+        <item quantity="other">و%1$d مستوى رُبح ما وراء الطريق.</item>
+    </plurals>
+    <string name="settings_language">اللغة</string>
+    <string name="language_device">لغة الهاتف</string>
+</resources>

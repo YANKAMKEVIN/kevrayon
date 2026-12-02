@@ -34,8 +34,10 @@ import dev.kevin.kevrayon.resources.how_2
 import dev.kevin.kevrayon.resources.how_3
 import dev.kevin.kevrayon.resources.how_4
 import dev.kevin.kevrayon.resources.how_title
+import dev.kevin.kevrayon.resources.language_device
 import dev.kevin.kevrayon.resources.settings_fair
 import dev.kevin.kevrayon.resources.settings_haptics
+import dev.kevin.kevrayon.resources.settings_language
 import dev.kevin.kevrayon.resources.settings_music
 import dev.kevin.kevrayon.resources.settings_reset
 import dev.kevin.kevrayon.resources.settings_reset_confirm
@@ -48,6 +50,7 @@ import dev.kevin.kevrayon.ui.components.Panel
 import dev.kevin.kevrayon.ui.theme.RayonColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
+import dev.kevin.kit.ui.i18n.LanguageChoices
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -86,6 +89,14 @@ fun SettingsScreenContent(
                         colors = SwitchDefaults.colors(checkedTrackColor = RayonColors.Action, checkedThumbColor = RayonColors.White),
                     )
                 }
+            }
+            Panel(Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(Res.string.settings_language),
+                    style = RayonTheme.type.heading,
+                    modifier = Modifier.semantics { heading() },
+                )
+                LanguageChoices(stringResource(Res.string.language_device), RayonTheme.type.bodyStrong, RayonColors.Action)
             }
             Panel(Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.how_title), style = RayonTheme.type.heading, modifier = Modifier.semantics { heading() })

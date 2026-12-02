@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">ফিরে যান</string>
+    <string name="loading">দোকানের ছেলেটি পসরা সাজাচ্ছে…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">লেভেল %1$d আবার শুরু করুন</string>
+    <string name="home_daily_locked">আজকের দোকান লেভেল %1$d থেকে</string>
+    <string name="home_daily_done">আজকের দোকান সম্পূর্ণ</string>
+    <string name="home_daily_pitch">রোজ একটি দোকান, সবার জন্য একই</string>
+    <plurals name="stars">
+        <item quantity="one">%1$dটি তারা</item>
+        <item quantity="other">%1$dটি তারা</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">%1$d লেভেল পরে সিন্দুক</item>
+        <item quantity="other">%1$d লেভেল পরে সিন্দুক</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">টানা %1$d দিন</item>
+        <item quantity="other">টানা %1$d দিন</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">পাড়ার বাজার</string>
+    <string name="stage_1">ফলের বাজার</string>
+    <string name="stage_2">বন্দরের বাজার</string>
+    <string name="stage_3">কাপড়ের বাজার</string>
+    <string name="stage_4">রাতের বাজার</string>
+    <string name="stage_5">বড় বাজার</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">আম</string>
+    <string name="good_ananas">আনারস</string>
+    <string name="good_piment">লঙ্কা</string>
+    <string name="good_coco">নারকেল</string>
+    <string name="good_bissap">বিসাপের বোতল</string>
+    <string name="good_pagne">ছাপা কাপড়</string>
+    <string name="good_calebasse">লাউয়ের খোলের পাত্র</string>
+    <string name="good_poisson">ধোঁয়ায় শুকানো মাছ</string>
+    <string name="good_avocat">অ্যাভোকাডো</string>
+    <string name="place_empty">খালি জায়গা</string>
+    <string name="place_locked">তালাবন্ধ</string>
+    <string name="place_selected">হাতে</string>
+
+    <!-- Partie -->
+    <string name="game_level">লেভেল %1$d</string>
+    <string name="game_daily">আজকের দোকান</string>
+    <string name="game_hard">কঠিন লেভেল</string>
+    <string name="game_beyond">পথের ওপারে</string>
+    <string name="game_pause">বিরতি</string>
+    <string name="game_remaining_short">ঝুড়ি</string>
+    <plurals name="game_remaining">
+        <item quantity="one">%1$dটি ঝুড়ি ভরতে বাকি</item>
+        <item quantity="other">%1$dটি ঝুড়ি ভরতে বাকি</item>
+    </plurals>
+    <string name="tool_undo">ফিরিয়ে নিন</string>
+    <string name="tool_hint">ইঙ্গিত</string>
+    <string name="tool_restart">আবার খেলুন</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">আমটিকে খালি জায়গায় টেনে আনুন: একই রকম তিনটি ঝুড়িতে চলে যায়।</string>
+    <string name="lesson_sort">জায়গা করুন: প্রতিটি জিনিস একই রকমগুলোর সঙ্গে রাখুন।</string>
+    <string name="lesson_depth">তাকের সামনের সারি খালি করুন: পেছনের সারি সামনে চলে আসে।</string>
+    <string name="lesson_undo">দ্বিধা? ফিরিয়ে নেওয়া বিনামূল্যে, যতবার খুশি।</string>
+    <string name="hint_completes">“%1$s” তার দুই জোড়ার সঙ্গে রাখুন: আরও একটি ঝুড়ি।</string>
+    <string name="hint_reveals">“%1$s” সরান: সামনেটা খালি হবে আর পেছনের সারি এগিয়ে আসবে।</string>
+    <string name="hint_pairs">“%1$s” তার জোড়ার পাশে রাখুন।</string>
+    <string name="hint_room">“%1$s” সরান: পরের চালের জন্য জায়গা লাগবে।</string>
+    <string name="hint_none">এখানে বলার মতো কিছু নেই: আপনিই বেছে নিন।</string>
+    <string name="dead_end">এখান থেকে আর সব খালি করা যাবে না। একটা চাল ফিরিয়ে নিন!</string>
+    <plurals name="blocked_locked">
+        <item quantity="one">তালাবন্ধ: খুলতে আরও %1$dটি ঝুড়ি ভরুন।</item>
+        <item quantity="other">তালাবন্ধ: খুলতে আরও %1$dটি ঝুড়ি ভরুন।</item>
+    </plurals>
+    <string name="room_last">আর মাত্র একটি খালি জায়গা!</string>
+    <string name="upcoming">লেভেল %1$d: %2$s</string>
+    <string name="feature_locks">তালাবন্ধ তাক</string>
+    <string name="feature_hidden">পেছনের ঢাকা ক্রেট</string>
+    <string name="feature_deep">গভীর দোকান</string>
+
+    <!-- Pause -->
+    <string name="pause_title">বিরতি</string>
+    <string name="pause_saved">আপনার খেলা প্রতিটি চাল ধরে সংরক্ষিত আছে।</string>
+    <string name="pause_resume">চালিয়ে যান</string>
+    <string name="pause_restart">নতুন করে শুরু</string>
+    <string name="pause_home">হোম</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">দোকান গোছানো!</string>
+    <string name="win_title_1">সব বিক্রি!</string>
+    <string name="win_title_2">দারুণ মাল!</string>
+    <string name="win_title_3">ঝুড়ি ভরা!</string>
+    <string name="win_title_4">জমজমাট বেচাকেনা!</string>
+    <string name="win_title_5">বাজার হাসছে!</string>
+    <string name="win_title_6">চমৎকার বাছাই!</string>
+    <string name="win_title_7">সোনার ছেলে!</string>
+    <string name="win_praise_3">কোনো সাহায্য নেই, ফিরিয়ে নেওয়াও নেই: নিখুঁত।</string>
+    <string name="win_praise_2">একটিও ইঙ্গিত ছাড়া: দারুণ খেলেছেন।</string>
+    <string name="win_praise_1">দোকান খালি, একটু সাহায্য নিয়ে।</string>
+    <plurals name="win_moves">
+        <item quantity="one">%1$d চালে সব গোছানো।</item>
+        <item quantity="other">%1$d চালে সব গোছানো।</item>
+    </plurals>
+    <string name="win_chest_open">সিন্দুক খুলেছে! “%1$s” সিলমোহর আপনার খাতায় যোগ হলো।</string>
+    <string name="win_unlock">পরের লেভেলে: %1$s।</string>
+    <string name="win_continue">এগিয়ে যান</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">জায়গা নেই!</string>
+    <string name="lost_full_text">খোলা সব তাক ভরা, আর কোথাও একই রকম তিনটি নেই।</string>
+    <string name="lost_stuck_title">সব আটকে গেছে!</string>
+    <string name="lost_stuck_text">সরানোর মতো কিছু নেই: যা বাকি তা তালাবন্ধ।</string>
+    <string name="lost_undo">শেষ চালটি ফিরিয়ে নিন</string>
+    <string name="lost_restart">নতুন করে শুরু</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_music">সংগীত</string>
+    <string name="settings_sfx">শব্দ প্রভাব</string>
+    <string name="settings_haptics">কম্পন</string>
+    <string name="how_title">কীভাবে খেলবেন</string>
+    <string name="how_1">একটি জিনিস অন্য তাকের খালি জায়গায় টেনে আনুন (অথবা জিনিসটি ছুঁয়ে তারপর জায়গাটি ছুঁয়ে দিন)।</string>
+    <string name="how_2">একই তাকে একই রকম তিনটি জিনিস ঝুড়িতে চলে যায়। জিততে সব দোকান খালি করুন।</string>
+    <string name="how_3">তাকের সামনেটা খালি হলে পেছনের সারি সামনে চলে আসে। তালাবন্ধ তাক কয়েকটি ঝুড়ির পরে খোলে।</string>
+    <string name="how_4">ফিরিয়ে নেওয়া, ইঙ্গিত আর নতুন করে শুরু বিনামূল্যে, যতবার খুশি।</string>
+    <string name="settings_fair">এখানে জোর করে বিজ্ঞাপন নেই, প্রাণ নেই, অপেক্ষা নেই, অ্যাকাউন্টও নেই। সবকিছু অফলাইনে চলে।</string>
+    <string name="settings_reset">আমার অগ্রগতি মুছুন</string>
+    <string name="settings_reset_confirm">সব মুছতে আবার ছুঁয়ে দিন</string>
+    <string name="settings_version">সংস্করণ %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">বাজারের খাতা</string>
+    <string name="album_progress">%1$d / %2$d লেভেল</string>
+    <string name="album_locked">লেভেল %1$d-এ খুলবে</string>
+    <string name="album_stamp_done">সিলমোহর পাওয়া গেছে</string>
+    <string name="album_stamp_todo">সিলমোহর পাওয়া বাকি</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">সেরা টানা খেলা: %1$d দিন</item>
+        <item quantity="other">সেরা টানা খেলা: %1$d দিন</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">আর পথের ওপারে %1$dটি লেভেল জেতা।</item>
+        <item quantity="other">আর পথের ওপারে %1$dটি লেভেল জেতা।</item>
+    </plurals>
+    <string name="settings_language">ভাষা</string>
+    <string name="language_device">ফোনের ভাষা</string>
+</resources>

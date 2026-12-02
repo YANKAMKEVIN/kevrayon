@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Kembali</string>
+    <string name="loading">Si pembantu sedang merapikan lapak…</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Lanjutkan level %1$d</string>
+    <string name="home_daily_locked">Lapak harian mulai level %1$d</string>
+    <string name="home_daily_done">Lapak harian selesai</string>
+    <string name="home_daily_pitch">Satu lapak sehari, sama untuk semua</string>
+    <plurals name="stars">
+        <item quantity="other">%1$d bintang</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="other">Peti dalam %1$d level</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="other">%1$d hari berturut-turut</item>
+    </plurals>
+
+    <!-- Marchés de la route -->
+    <string name="stage_0">Pasar Kampung</string>
+    <string name="stage_1">Pasar Buah</string>
+    <string name="stage_2">Pasar Pelabuhan</string>
+    <string name="stage_3">Pasar Kain</string>
+    <string name="stage_4">Pasar Malam</string>
+    <string name="stage_5">Pasar Besar</string>
+
+    <!-- Marchandises -->
+    <string name="good_mangue">Mangga</string>
+    <string name="good_ananas">Nanas</string>
+    <string name="good_piment">Cabai</string>
+    <string name="good_coco">Kelapa</string>
+    <string name="good_bissap">Botol bissap</string>
+    <string name="good_pagne">Kain batik</string>
+    <string name="good_calebasse">Labu kering</string>
+    <string name="good_poisson">Ikan asap</string>
+    <string name="good_avocat">Alpukat</string>
+    <string name="place_empty">Tempat kosong</string>
+    <string name="place_locked">terkunci</string>
+    <string name="place_selected">di tangan</string>
+
+    <!-- Partie -->
+    <string name="game_level">Level %1$d</string>
+    <string name="game_daily">Lapak harian</string>
+    <string name="game_hard">Level sulit</string>
+    <string name="game_beyond">Di luar jalur</string>
+    <string name="game_pause">Jeda</string>
+    <string name="game_remaining_short">keranjang</string>
+    <plurals name="game_remaining">
+        <item quantity="other">%1$d keranjang lagi</item>
+    </plurals>
+    <string name="tool_undo">Batalkan</string>
+    <string name="tool_hint">Petunjuk</string>
+    <string name="tool_restart">Ulangi</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Geser mangga ke tempat kosong: tiga yang sama masuk keranjang.</string>
+    <string name="lesson_sort">Beri ruang: kumpulkan tiap barang dengan yang sejenis.</string>
+    <string name="lesson_depth">Kosongkan bagian depan rak: baris di belakangnya maju.</string>
+    <string name="lesson_undo">Ragu? Batalkan gratis dan tanpa batas.</string>
+    <string name="hint_completes">Taruh “%1$s” bersama dua pasangannya: satu keranjang lagi.</string>
+    <string name="hint_reveals">Pindahkan “%1$s”: bagian depan kosong dan baris belakang maju.</string>
+    <string name="hint_pairs">Taruh “%1$s” di samping pasangannya.</string>
+    <string name="hint_room">Pindahkan “%1$s”: kamu butuh ruang untuk langkah berikutnya.</string>
+    <string name="hint_none">Tak ada saran di sini: kamu yang pilih.</string>
+    <string name="dead_end">Dari sini semuanya tak bisa dikosongkan lagi. Batalkan satu langkah!</string>
+    <plurals name="blocked_locked">
+        <item quantity="other">Terkunci: isi %1$d keranjang lagi untuk membukanya.</item>
+    </plurals>
+    <string name="room_last">Tinggal satu tempat kosong!</string>
+    <string name="upcoming">Level %1$d: %2$s</string>
+    <string name="feature_locks">rak terkunci</string>
+    <string name="feature_hidden">peti tertutup di belakang</string>
+    <string name="feature_deep">lapak yang dalam</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Jeda</string>
+    <string name="pause_saved">Permainanmu tersimpan, langkah demi langkah.</string>
+    <string name="pause_resume">Lanjutkan</string>
+    <string name="pause_restart">Mulai lagi</string>
+    <string name="pause_home">Beranda</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Lapak rapi!</string>
+    <string name="win_title_1">Semua laku!</string>
+    <string name="win_title_2">Dagangan bagus!</string>
+    <string name="win_title_3">Keranjang penuh!</string>
+    <string name="win_title_4">Dagang yang laris!</string>
+    <string name="win_title_5">Pasar tersenyum!</string>
+    <string name="win_title_6">Tersusun rapi!</string>
+    <string name="win_title_7">Pembantu teladan!</string>
+    <string name="win_praise_3">Tanpa bantuan dan tanpa mundur: sempurna.</string>
+    <string name="win_praise_2">Tanpa satu petunjuk pun: hebat.</string>
+    <string name="win_praise_1">Lapak kosong, dengan sedikit bantuan.</string>
+    <plurals name="win_moves">
+        <item quantity="other">Semua tersusun dalam %1$d langkah.</item>
+    </plurals>
+    <string name="win_chest_open">Peti terbuka! Cap “%1$s” masuk ke buku catatanmu.</string>
+    <string name="win_unlock">Di level berikutnya: %1$s.</string>
+    <string name="win_continue">Lanjut</string>
+
+    <!-- Échec -->
+    <string name="lost_full_title">Tak ada tempat!</string>
+    <string name="lost_full_text">Semua rak yang terbuka penuh dan tak ada tiga yang sama.</string>
+    <string name="lost_stuck_title">Semua macet!</string>
+    <string name="lost_stuck_text">Tak ada lagi yang bisa dipindah: sisanya terkunci.</string>
+    <string name="lost_undo">Batalkan langkah terakhir</string>
+    <string name="lost_restart">Mulai lagi</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_music">Musik</string>
+    <string name="settings_sfx">Efek suara</string>
+    <string name="settings_haptics">Getaran</string>
+    <string name="how_title">Cara bermain</string>
+    <string name="how_1">Geser barang ke tempat kosong di rak lain (atau sentuh barangnya, lalu sentuh tempatnya).</string>
+    <string name="how_2">Tiga barang sama di rak yang sama masuk keranjang. Kosongkan semua lapak untuk menang.</string>
+    <string name="how_3">Saat bagian depan rak kosong, baris di belakangnya maju. Rak terkunci terbuka setelah beberapa keranjang.</string>
+    <string name="how_4">Batalkan, petunjuk, dan mulai lagi gratis tanpa batas.</string>
+    <string name="settings_fair">Di sini tak ada iklan paksa, nyawa, waktu tunggu, atau akun. Semua bisa dimainkan offline.</string>
+    <string name="settings_reset">Hapus kemajuanku</string>
+    <string name="settings_reset_confirm">Sentuh sekali lagi untuk menghapus semua</string>
+    <string name="settings_version">Versi %1$s</string>
+
+    <!-- Carnet du marché -->
+    <string name="album_title">Buku catatan pasar</string>
+    <string name="album_progress">%1$d / %2$d level</string>
+    <string name="album_locked">Terbuka di level %1$d</string>
+    <string name="album_stamp_done">Cap didapat</string>
+    <string name="album_stamp_todo">Cap belum didapat</string>
+    <plurals name="album_best_streak">
+        <item quantity="other">rekor beruntun: %1$d hari</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="other">Dan %1$d level dimenangkan di luar jalur.</item>
+    </plurals>
+    <string name="settings_language">Bahasa</string>
+    <string name="language_device">Bahasa ponsel</string>
+</resources>
