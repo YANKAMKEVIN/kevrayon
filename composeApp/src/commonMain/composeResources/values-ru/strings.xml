@@ -4,6 +4,7 @@
     <string name="loading">Помощник раскладывает прилавок…</string>
 
     <!-- Accueil -->
+    <string name="home_play">Разложить</string>
     <string name="home_resume">Продолжить уровень %1$d</string>
     <string name="home_daily_locked">Прилавок дня — с уровня %1$d</string>
     <string name="home_daily_done">Прилавок дня пройден</string>

@@ -8,21 +8,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import dev.kevin.kevrayon.resources.Res
-import dev.kevin.kevrayon.resources.fredoka_bold
-import dev.kevin.kevrayon.resources.fredoka_semibold
 import dev.kevin.kevrayon.resources.nunito_bold
 import dev.kevin.kevrayon.resources.nunito_extrabold
 import dev.kevin.kevrayon.resources.nunito_regular
+import dev.kevin.kevrayon.resources.permanent_marker
 import dev.kevin.kit.ui.i18n.scriptAware
 import org.jetbrains.compose.resources.Font
 
 /**
- * Typographie : Fredoka, ronde et grasse, pour les titres, les boutons et les chiffres ;
- * Nunito pour le texte. Échelle courte : six tailles.
+ * Typographie : Permanent Marker, le lettrage au marqueur des pancartes de prix, pour les titres, les
+ * boutons et les chiffres ; Nunito pour le texte. Hors écriture latine, la police du système prend le
+ * relais (`scriptAware`). Le marqueur n'a qu'une graisse : jamais de gras simulé. Encre noire par défaut,
+ * celle des cartons ; un texte posé sur le vert de l'étal prend [EtalColors.White].
  */
 @Immutable
 data class RayonTypography(
-    /** Titres d'émotion (victoire, échec, logo) : dessinés avec contour et relief. */
+    /** Titres d'émotion (victoire, logo) : le marqueur en grand. */
     val display: TextStyle,
     val title: TextStyle,
     val heading: TextStyle,
@@ -36,54 +37,36 @@ data class RayonTypography(
 
 @Composable
 fun rayonTypography(): RayonTypography {
-    val roundLatin =
-        FontFamily(
-            Font(Res.font.fredoka_semibold, FontWeight.SemiBold),
-            Font(Res.font.fredoka_bold, FontWeight.Bold),
-        )
+    val markerLatin = FontFamily(Font(Res.font.permanent_marker, FontWeight.Normal))
     val sansLatin =
         FontFamily(
             Font(Res.font.nunito_regular, FontWeight.Normal),
             Font(Res.font.nunito_bold, FontWeight.Bold),
             Font(Res.font.nunito_extrabold, FontWeight.ExtraBold),
         )
-    val round = scriptAware(roundLatin)
+    val marker = scriptAware(markerLatin)
     val sans = scriptAware(sansLatin)
     return RayonTypography(
-        display =
+        display = TextStyle(fontFamily = marker, fontSize = 40.sp, lineHeight = 46.sp, color = EtalColors.Marker),
+        title = TextStyle(fontFamily = marker, fontSize = 28.sp, lineHeight = 34.sp, color = EtalColors.Marker),
+        heading = TextStyle(fontFamily = marker, fontSize = 20.sp, lineHeight = 26.sp, color = EtalColors.Marker),
+        button = TextStyle(fontFamily = marker, fontSize = 24.sp, lineHeight = 28.sp, color = EtalColors.Marker),
+        number = TextStyle(fontFamily = marker, fontSize = 20.sp, lineHeight = 24.sp, color = EtalColors.Marker),
+        body =
             TextStyle(
-                fontFamily = round,
-                fontWeight = FontWeight.Bold,
-                fontSize = 40.sp,
-                lineHeight = 44.sp,
-                color = RayonColors.Sun,
+                fontFamily = sans,
+                fontWeight = FontWeight.Normal,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                color = EtalColors.Marker,
             ),
-        title =
-            TextStyle(
-                fontFamily = round,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 32.sp,
-                color = RayonColors.Ink,
-            ),
-        heading =
-            TextStyle(
-                fontFamily = round,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                lineHeight = 24.sp,
-                color = RayonColors.Ink,
-            ),
-        button = TextStyle(fontFamily = round, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = RayonColors.White),
-        number = TextStyle(fontFamily = round, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = RayonColors.Ink),
-        body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 22.sp, color = RayonColors.Ink),
         bodyStrong =
             TextStyle(
                 fontFamily = sans,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
-                color = RayonColors.Ink,
+                color = EtalColors.Marker,
             ),
         label =
             TextStyle(
@@ -91,7 +74,7 @@ fun rayonTypography(): RayonTypography {
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
                 lineHeight = 16.sp,
-                color = RayonColors.InkSoft,
+                color = EtalColors.Marker,
             ),
         caption =
             TextStyle(
@@ -99,7 +82,7 @@ fun rayonTypography(): RayonTypography {
                 fontWeight = FontWeight.Normal,
                 fontSize = 12.sp,
                 lineHeight = 15.sp,
-                color = RayonColors.InkSoft,
+                color = EtalColors.Marker,
             ),
     )
 }

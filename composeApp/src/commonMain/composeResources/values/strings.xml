@@ -5,6 +5,7 @@
     <string name="loading">Le commis range l’étal…</string>
 
     <!-- Accueil -->
+    <string name="home_play">Ranger</string>
     <string name="home_resume">Reprendre le niveau %1$d</string>
     <string name="home_daily_locked">Étal du jour dès le niveau %1$d</string>
     <string name="home_daily_done">Étal du jour réussi</string>

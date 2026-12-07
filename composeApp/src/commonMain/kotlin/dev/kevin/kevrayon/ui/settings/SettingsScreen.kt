@@ -47,7 +47,7 @@ import dev.kevin.kevrayon.resources.settings_version
 import dev.kevin.kevrayon.ui.components.AppButton
 import dev.kevin.kevrayon.ui.components.MenuScaffold
 import dev.kevin.kevrayon.ui.components.Panel
-import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.EtalColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import dev.kevin.kit.ui.i18n.LanguageChoices
@@ -86,7 +86,14 @@ fun SettingsScreenContent(
                     Switch(
                         checked = state.haptics,
                         onCheckedChange = null,
-                        colors = SwitchDefaults.colors(checkedTrackColor = RayonColors.Action, checkedThumbColor = RayonColors.White),
+                        colors =
+                            SwitchDefaults.colors(
+                                checkedTrackColor = EtalColors.Green,
+                                checkedThumbColor = EtalColors.White,
+                                uncheckedTrackColor = EtalColors.Ticket,
+                                uncheckedThumbColor = EtalColors.Marker,
+                                uncheckedBorderColor = EtalColors.Marker,
+                            ),
                     )
                 }
             }
@@ -96,7 +103,7 @@ fun SettingsScreenContent(
                     style = RayonTheme.type.heading,
                     modifier = Modifier.semantics { heading() },
                 )
-                LanguageChoices(stringResource(Res.string.language_device), RayonTheme.type.bodyStrong, RayonColors.Action)
+                LanguageChoices(stringResource(Res.string.language_device), RayonTheme.type.bodyStrong, EtalColors.Marker)
             }
             Panel(Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.how_title), style = RayonTheme.type.heading, modifier = Modifier.semantics { heading() })
@@ -115,7 +122,7 @@ fun SettingsScreenContent(
             )
             Text(
                 stringResource(Res.string.settings_version, state.version),
-                style = RayonTheme.type.caption,
+                style = RayonTheme.type.caption.copy(color = EtalColors.White),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -136,9 +143,9 @@ private fun Volume(
         onValueChange = onChange,
         colors =
             SliderDefaults.colors(
-                thumbColor = RayonColors.Action,
-                activeTrackColor = RayonColors.Action,
-                inactiveTrackColor = RayonColors.Line,
+                thumbColor = EtalColors.PromoInk,
+                activeTrackColor = EtalColors.Marker,
+                inactiveTrackColor = EtalColors.KraftEdge,
             ),
         modifier = Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label },
     )

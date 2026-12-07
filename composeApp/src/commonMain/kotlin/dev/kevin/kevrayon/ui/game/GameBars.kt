@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,21 +15,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import dev.kevin.kevrayon.domain.campaign.Campaign
 import dev.kevin.kevrayon.domain.model.Status
 import dev.kevin.kevrayon.game.GameEvent
@@ -50,9 +47,12 @@ import dev.kevin.kevrayon.resources.tool_undo
 import dev.kevin.kevrayon.ui.components.RayonIcons
 import dev.kevin.kevrayon.ui.components.RoundIconButton
 import dev.kevin.kevrayon.ui.components.pulse
+import dev.kevin.kevrayon.ui.etal.PiquePrix
+import dev.kevin.kevrayon.ui.etal.PorteEtiquette
+import dev.kevin.kevrayon.ui.etal.reglette
 import dev.kevin.kevrayon.ui.text.stageName
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.EtalColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import org.jetbrains.compose.resources.pluralStringResource
@@ -69,58 +69,76 @@ fun GameTopBar(
     onEvent: (GameEvent) -> Unit,
 ) {
     val remainingLabel = pluralStringResource(Res.plurals.game_remaining, remaining, remaining)
-    Box(Modifier.fillMaxWidth().height(Dimens.topBar).padding(horizontal = Spacing.m)) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(Dimens.topBar)
+            .reglette()
+            .padding(horizontal = Spacing.m),
+    ) {
         RoundIconButton(
             RayonIcons.Pause,
             stringResource(Res.string.game_pause),
             { onEvent(GameEvent.PauseClicked) },
             Modifier.align(Alignment.CenterStart).testTag("pause"),
         )
-        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            when (val mode = state.mode) {
-                is GameMode.Route -> {
-                    Text(
-                        stringResource(Res.string.game_level, mode.number),
-                        style = RayonTheme.type.heading,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Text(
-                        if (Campaign.isHard(mode.number)) {
-                            stringResource(Res.string.game_hard)
-                        } else if (mode.number > Campaign.LEVELS) {
-                            stringResource(Res.string.game_beyond)
-                        } else {
-                            stringResource(stageName(Campaign.stage(mode.number)))
-                        },
-                        style = RayonTheme.type.label,
-                    )
-                }
-                is GameMode.Daily ->
-                    Text(
-                        stringResource(Res.string.game_daily),
-                        style = RayonTheme.type.heading,
-                        modifier = Modifier.semantics { heading() },
-                    )
+        PorteEtiquette(
+            Modifier.align(Alignment.Center).widthIn(max = Dimens.levelTagMax),
+            face = EtalColors.Fluo,
+            seed = LEVEL_SEED,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                LevelTitle(state.mode)
             }
         }
-        Row(
+        PorteEtiquette(
             Modifier
                 .align(Alignment.CenterEnd)
-                .clip(CircleShape)
-                .background(RayonColors.Paper)
-                .padding(horizontal = Spacing.m, vertical = Spacing.xs)
                 .testTag("paniers")
                 .clearAndSetSemantics { contentDescription = remainingLabel },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            seed = BASKET_SEED,
         ) {
-            Icon(RayonIcons.Basket, contentDescription = null, tint = RayonColors.Ink, modifier = Modifier.size(Dimens.icon))
+            Icon(RayonIcons.Basket, contentDescription = null, tint = EtalColors.Marker, modifier = Modifier.size(Dimens.icon))
             AnimatedContent(
                 targetState = remaining,
                 transitionSpec = { (slideInVertically { -it } + fadeIn()) togetherWith (slideOutVertically { it } + fadeOut()) },
                 label = "paniers",
             ) { n -> Text("$n", style = RayonTheme.type.number) }
         }
+    }
+}
+
+/** Le niveau, écrit au marqueur sur l'étiquette fluo, et le marché (ou « corsé ») dessous. */
+@Composable
+private fun LevelTitle(mode: GameMode) {
+    when (mode) {
+        is GameMode.Route -> {
+            Text(
+                stringResource(Res.string.game_level, mode.number),
+                style = RayonTheme.type.heading,
+                maxLines = 1,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                if (Campaign.isHard(mode.number)) {
+                    stringResource(Res.string.game_hard)
+                } else if (mode.number > Campaign.LEVELS) {
+                    stringResource(Res.string.game_beyond)
+                } else {
+                    stringResource(stageName(Campaign.stage(mode.number)))
+                },
+                style = RayonTheme.type.caption.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        is GameMode.Daily ->
+            Text(
+                stringResource(Res.string.game_daily),
+                style = RayonTheme.type.heading,
+                maxLines = 1,
+                modifier = Modifier.semantics { heading() },
+            )
     }
 }
 
@@ -134,7 +152,7 @@ fun GameToolBar(
     Row(
         Modifier.fillMaxWidth().height(Dimens.toolBar).padding(horizontal = Spacing.l),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Bottom,
     ) {
         Tool(
             RayonIcons.Undo,
@@ -150,7 +168,10 @@ fun GameToolBar(
     }
 }
 
-/** Un outil : bouton rond et son nom dessous. [urgent] le fait battre en jaune (impasse : il faut annuler). */
+/**
+ * Un outil : une fiche piquée sur sa tige dans la cagette (à la place des ronds). [urgent] la passe au
+ * fluo et la fait battre (impasse : il faut annuler).
+ */
 @Composable
 private fun Tool(
     icon: ImageVector,
@@ -160,31 +181,9 @@ private fun Tool(
     urgent: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val beat by pulse(urgent)
-    Column(
-        Modifier.widthIn(min = Dimens.toolWidth),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
-    ) {
-        RoundIconButton(
-            icon = icon,
-            contentDescription = label,
-            onClick = onClick,
-            enabled = enabled,
-            size = Dimens.toolButton,
-            background = if (urgent) RayonColors.Sun else RayonColors.Paper,
-            modifier =
-                Modifier.testTag(tag).graphicsLayer {
-                    scaleX = 1f + beat * URGENT_GROW
-                    scaleY = 1f + beat * URGENT_GROW
-                },
-        )
-        Text(
-            label,
-            style = RayonTheme.type.label.copy(color = if (enabled) RayonColors.Ink else RayonColors.InkSoft),
-            modifier = Modifier.clearAndSetSemantics {},
-        )
-    }
+    val beat = pulse(urgent)
+    PiquePrix(icon, label, enabled, urgent, onClick, Modifier.testTag(tag), seed = tag.length, beat = { beat.value })
 }
 
-private const val URGENT_GROW = 0.12f
+private const val LEVEL_SEED = 13
+private const val BASKET_SEED = 4

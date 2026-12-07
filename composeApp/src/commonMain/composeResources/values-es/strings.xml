@@ -4,6 +4,7 @@
     <string name="loading">El dependiente ordena el puesto…</string>
 
     <!-- Accueil -->
+    <string name="home_play">Ordenar</string>
     <string name="home_resume">Seguir en el nivel %1$d</string>
     <string name="home_daily_locked">Puesto del día desde el nivel %1$d</string>
     <string name="home_daily_done">Puesto del día superado</string>

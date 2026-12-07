@@ -4,6 +4,7 @@
     <string name="loading">O ajudante está arrumando a banca…</string>
 
     <!-- Accueil -->
+    <string name="home_play">Arrumar</string>
     <string name="home_resume">Retomar o nível %1$d</string>
     <string name="home_daily_locked">Banca do dia a partir do nível %1$d</string>
     <string name="home_daily_done">Banca do dia concluída</string>

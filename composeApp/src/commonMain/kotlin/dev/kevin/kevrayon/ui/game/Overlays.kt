@@ -41,7 +41,7 @@ import dev.kevin.kevrayon.ui.components.Mascot
 import dev.kevin.kevrayon.ui.components.Mood
 import dev.kevin.kevrayon.ui.components.Panel
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.EtalColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
@@ -56,7 +56,7 @@ fun Scrim(
     Box(
         modifier
             .fillMaxSize()
-            .background(RayonColors.Scrim)
+            .background(EtalColors.Scrim)
             .pointerInput(onDismiss) { detectTapGestures { onDismiss?.invoke() } },
         content = content,
     )

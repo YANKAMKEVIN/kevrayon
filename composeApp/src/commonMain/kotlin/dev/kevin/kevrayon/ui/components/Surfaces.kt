@@ -1,9 +1,6 @@
 package dev.kevin.kevrayon.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,61 +9,51 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.EtalColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
+import dev.kevin.kit.ui.skin.LocalGameSkin
 
-/** Fond de tous les écrans : sable clair qui fonce doucement vers le bas, contenu dans la zone sûre. */
+/** Fond de tous les écrans : celui de l'habillage, contenu dans la zone sûre. */
 @Composable
 fun ScreenBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(RayonColors.Cream, RayonColors.CreamDeep)))
-            .safeDrawingPadding(),
-        content = content,
-    )
+    LocalGameSkin.current.Backdrop(modifier, content)
 }
 
-/** Carte de papier : le support des textes hors du plateau. */
+/** Le support des textes hors du plateau : le panneau de l'habillage. */
 @Composable
 fun Panel(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(Dimens.cardRadius))
-            .background(RayonColors.Paper)
-            .border(Dimens.border, RayonColors.Line, RoundedCornerShape(Dimens.cardRadius))
-            .padding(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.s),
-        content = content,
-    )
+    LocalGameSkin.current.Panel(modifier, content)
 }
 
-/** Écran secondaire (réglages, carnet) : bouton retour, titre, contenu centré de largeur bornée. */
+/**
+ * Écran secondaire (réglages, carnet) : bouton retour, titre écrit en blanc au marqueur sur l'étal et
+ * souligné d'un trait de surligneur fluo, puis le contenu centré, de largeur bornée.
+ */
 @Composable
 fun MenuScaffold(
     title: String,
@@ -79,10 +66,26 @@ fun MenuScaffold(
         Column(Modifier.fillMaxSize().padding(horizontal = Spacing.l)) {
             Row(Modifier.fillMaxWidth().height(Dimens.topBar), verticalAlignment = Alignment.CenterVertically) {
                 RoundIconButton(RayonIcons.Back, backLabel, onBack, Modifier.testTag("retour"))
-                Text(title, style = RayonTheme.type.title, modifier = Modifier.padding(start = Spacing.m).semantics { heading() })
+                Text(
+                    title,
+                    style = RayonTheme.type.title.copy(color = EtalColors.White),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier =
+                        Modifier
+                            .padding(start = Spacing.l)
+                            .drawBehind {
+                                val h = UNDERLINE.toPx()
+                                drawRect(EtalColors.Fluo, Offset(0f, size.height), Size(size.width, h))
+                            }.semantics { heading() },
+                )
             }
             Column(
-                Modifier.widthIn(max = Dimens.contentMaxWidth).fillMaxWidth().align(Alignment.CenterHorizontally),
+                Modifier
+                    .widthIn(max = Dimens.contentMaxWidth)
+                    .fillMaxWidth()
+                    .padding(top = Spacing.s)
+                    .align(Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 content = content,
             )
@@ -103,34 +106,22 @@ fun StarRow(
             Icon(
                 RayonIcons.Star,
                 contentDescription = null,
-                tint = if (i < count) RayonColors.Sun else RayonColors.InkFaint,
+                tint = if (i < count) EtalColors.Promo else EtalColors.Marker.copy(alpha = EMPTY_STAR),
                 modifier = Modifier.size(size),
             )
         }
     }
 }
 
-/** Jauge de progression en pilule (vers le prochain coffre). */
+/** Jauge de progression (vers le prochain coffre) : celle de l'habillage. */
 @Composable
 fun ProgressPill(
     fraction: Float,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier
-            .height(Dimens.progressBar)
-            .clip(CircleShape)
-            .background(RayonColors.Line),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(fraction.coerceIn(MIN_FILL, 1f))
-                .height(Dimens.progressBar)
-                .clip(CircleShape)
-                .background(Brush.horizontalGradient(listOf(RayonColors.Sun, RayonColors.SunDeep))),
-        )
-    }
+    LocalGameSkin.current.Gauge(fraction, modifier)
 }
 
 const val MAX_STARS = 3
-private const val MIN_FILL = 0.04f
+private const val EMPTY_STAR = 0.3f
+private val UNDERLINE = 5.dp

@@ -4,6 +4,7 @@
     <string name="loading">Si pembantu sedang merapikan lapak…</string>
 
     <!-- Accueil -->
+    <string name="home_play">Rapikan</string>
     <string name="home_resume">Lanjutkan level %1$d</string>
     <string name="home_daily_locked">Lapak harian mulai level %1$d</string>
     <string name="home_daily_done">Lapak harian selesai</string>

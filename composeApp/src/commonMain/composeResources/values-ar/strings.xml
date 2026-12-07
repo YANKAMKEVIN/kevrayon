@@ -4,6 +4,7 @@
     <string name="loading">الصبي يرتّب البسطة…</string>
 
     <!-- Accueil -->
+    <string name="home_play">رتّب</string>
     <string name="home_resume">تابع المستوى %1$d</string>
     <string name="home_daily_locked">بسطة اليوم من المستوى %1$d</string>
     <string name="home_daily_done">أكملت بسطة اليوم</string>

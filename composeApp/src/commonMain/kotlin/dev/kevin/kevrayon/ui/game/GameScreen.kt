@@ -29,6 +29,7 @@ import dev.kevin.kevrayon.ui.components.Mascot
 import dev.kevin.kevrayon.ui.components.Mood
 import dev.kevin.kevrayon.ui.components.ScreenBackground
 import dev.kevin.kevrayon.ui.theme.Dimens
+import dev.kevin.kevrayon.ui.theme.EtalColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import dev.kevin.kit.ui.KeepScreenOn
@@ -73,7 +74,7 @@ private fun Loading() {
             verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
         ) {
             Mascot(Mood.HAPPY, Modifier.size(Dimens.mascot))
-            Text(stringResource(Res.string.loading), style = RayonTheme.type.bodyStrong)
+            Text(stringResource(Res.string.loading), style = RayonTheme.type.bodyStrong.copy(color = EtalColors.White))
         }
     }
 }
