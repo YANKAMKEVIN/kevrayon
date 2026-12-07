@@ -1,28 +1,17 @@
 package dev.kevin.kevrayon.ui.game
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import dev.kevin.kevrayon.domain.campaign.Lesson
 import dev.kevin.kevrayon.domain.model.Blocker
 import dev.kevin.kevrayon.domain.session.Hint
@@ -45,25 +34,16 @@ import dev.kevin.kevrayon.resources.upcoming
 import dev.kevin.kevrayon.ui.components.RayonIcons
 import dev.kevin.kevrayon.ui.text.label
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.RayonColors
-import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
+import dev.kevin.kit.ui.skin.LocalGameSkin
+import dev.kevin.kit.ui.skin.NoticeTone
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private enum class Tone(
-    val background: Color,
-    val border: Color,
-) {
-    INFO(RayonColors.Paper, RayonColors.Line),
-    ADVICE(RayonColors.Paper, RayonColors.Sun),
-    WARNING(RayonColors.Paper, RayonColors.Danger),
-}
-
 private class Message(
     val text: String,
-    val tone: Tone,
+    val tone: NoticeTone,
     val icon: ImageVector?,
 )
 
@@ -82,22 +62,12 @@ fun MessageStrip(
         contentAlignment = Alignment.Center,
     ) {
         if (message != null) {
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(Dimens.cardRadius))
-                    .background(message.tone.background)
-                    .border(Dimens.border, message.tone.border, RoundedCornerShape(Dimens.cardRadius))
-                    .padding(horizontal = Spacing.m, vertical = Spacing.xxs)
-                    .testTag("conseil")
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (message.icon != null) {
-                    Icon(message.icon, contentDescription = null, tint = RayonColors.Ink, modifier = Modifier.size(Dimens.star))
-                }
-                Text(message.text, style = RayonTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
+            LocalGameSkin.current.Notice(
+                message.text,
+                message.tone,
+                message.icon,
+                Modifier.testTag("conseil").semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
     }
 }
@@ -111,15 +81,15 @@ private fun messageFor(state: GameUiState): Message? {
     return when {
         blocked != null -> {
             val missing = (blocked.by as Blocker.Locked).missing
-            Message(pluralStringResource(Res.plurals.blocked_locked, missing, missing), Tone.WARNING, RayonIcons.Lock)
+            Message(pluralStringResource(Res.plurals.blocked_locked, missing, missing), NoticeTone.WARNING, RayonIcons.Lock)
         }
-        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, RayonIcons.Hint)
-        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, RayonIcons.Undo)
-        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, RayonIcons.Hint)
-        lesson != null -> Message(stringResource(lesson.text), Tone.ADVICE, null)
-        state.game.freePlaces == 1 -> Message(stringResource(Res.string.room_last), Tone.WARNING, null)
+        hint is Hint.Play -> Message(hintText(hint), NoticeTone.ADVICE, RayonIcons.Hint)
+        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), NoticeTone.WARNING, RayonIcons.Undo)
+        hint == Hint.None -> Message(stringResource(Res.string.hint_none), NoticeTone.ADVICE, RayonIcons.Hint)
+        lesson != null -> Message(stringResource(lesson.text), NoticeTone.ADVICE, null)
+        state.game.freePlaces == 1 -> Message(stringResource(Res.string.room_last), NoticeTone.WARNING, null)
         upcoming != null ->
-            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, RayonIcons.Lock)
+            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), NoticeTone.INFO, RayonIcons.Lock)
         else -> null
     }
 }

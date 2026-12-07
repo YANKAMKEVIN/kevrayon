@@ -4,6 +4,7 @@
     <string name="loading">چھوٹا دکان سجا رہا ہے…</string>
 
     <!-- Accueil -->
+    <string name="home_play">سجاؤ</string>
     <string name="home_resume">لیول %1$d دوبارہ شروع کریں</string>
     <string name="home_daily_locked">آج کی دکان لیول %1$d سے</string>
     <string name="home_daily_done">آج کی دکان مکمل</string>

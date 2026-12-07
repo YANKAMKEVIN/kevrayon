@@ -4,6 +4,7 @@
     <string name="loading">দোকানের ছেলেটি পসরা সাজাচ্ছে…</string>
 
     <!-- Accueil -->
+    <string name="home_play">সাজাও</string>
     <string name="home_resume">লেভেল %1$d আবার শুরু করুন</string>
     <string name="home_daily_locked">আজকের দোকান লেভেল %1$d থেকে</string>
     <string name="home_daily_done">আজকের দোকান সম্পূর্ণ</string>

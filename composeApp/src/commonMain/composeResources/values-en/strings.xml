@@ -4,6 +4,7 @@
     <string name="loading">The shop helper is tidying the stall…</string>
 
     <!-- Accueil -->
+    <string name="home_play">Tidy up</string>
     <string name="home_resume">Resume level %1$d</string>
     <string name="home_daily_locked">Stall of the day from level %1$d</string>
     <string name="home_daily_done">Stall of the day complete</string>

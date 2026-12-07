@@ -1,66 +1,43 @@
 package dev.kevin.kevrayon.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.kevin.kevrayon.domain.campaign.Campaign
 import dev.kevin.kevrayon.presentation.home.HomeEvent
 import dev.kevin.kevrayon.presentation.home.HomeUiState
 import dev.kevin.kevrayon.presentation.home.HomeViewModel
 import dev.kevin.kevrayon.resources.Res
 import dev.kevin.kevrayon.resources.album_title
 import dev.kevin.kevrayon.resources.app_title
-import dev.kevin.kevrayon.resources.chest_in
-import dev.kevin.kevrayon.resources.game_beyond
-import dev.kevin.kevrayon.resources.game_daily
-import dev.kevin.kevrayon.resources.game_level
-import dev.kevin.kevrayon.resources.home_daily_done
-import dev.kevin.kevrayon.resources.home_daily_locked
-import dev.kevin.kevrayon.resources.home_daily_pitch
-import dev.kevin.kevrayon.resources.home_resume
 import dev.kevin.kevrayon.resources.settings_title
 import dev.kevin.kevrayon.resources.stars
-import dev.kevin.kevrayon.resources.streak
-import dev.kevin.kevrayon.ui.components.AppButton
-import dev.kevin.kevrayon.ui.components.ButtonStyle
-import dev.kevin.kevrayon.ui.components.Mascot
-import dev.kevin.kevrayon.ui.components.Mood
-import dev.kevin.kevrayon.ui.components.OutlinedText
-import dev.kevin.kevrayon.ui.components.ProgressPill
 import dev.kevin.kevrayon.ui.components.RayonIcons
 import dev.kevin.kevrayon.ui.components.RoundIconButton
 import dev.kevin.kevrayon.ui.components.ScreenBackground
-import dev.kevin.kevrayon.ui.components.pulse
-import dev.kevin.kevrayon.ui.text.stageName
+import dev.kevin.kevrayon.ui.components.isLowLandscape
+import dev.kevin.kevrayon.ui.etal.PancarteTitre
+import dev.kevin.kevrayon.ui.etal.PorteEtiquette
 import dev.kevin.kevrayon.ui.theme.Dimens
-import dev.kevin.kevrayon.ui.theme.RayonColors
+import dev.kevin.kevrayon.ui.theme.EtalColors
 import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kevrayon.ui.theme.Spacing
 import org.jetbrains.compose.resources.pluralStringResource
@@ -74,8 +51,10 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
 }
 
 /**
- * L'accueil : un seul gros bouton, sous le pouce, qui lance le prochain niveau. Autour : le titre,
- * Kobo, le marché en cours et le prochain coffre ; l'étal du jour vient en second.
+ * L'accueil, devant l'étal : la pancarte-titre suspendue qui se balance, Kobo debout derrière sa
+ * cagette, le marché en cours sur un carton kraft, puis une seule grosse pancarte de prix « Ranger »,
+ * sous le pouce, avec l'étoile de promo du niveau. L'étal du jour vient en second. Téléphone couché :
+ * la pancarte-titre et Kobo à gauche, de quoi jouer à droite.
  */
 @Composable
 fun HomeScreenContent(
@@ -84,6 +63,32 @@ fun HomeScreenContent(
 ) {
     ScreenBackground(Modifier.testTag("ecran-accueil")) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (isLowLandscape(maxWidth, maxHeight)) {
+                val screen = maxHeight
+                Column(Modifier.fillMaxSize()) {
+                    TopRow(state, onEvent)
+                    Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Spacing.l)) {
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
+                        ) {
+                            PancarteTitre(stringResource(Res.string.app_title), style = RayonTheme.type.title, hang = Spacing.m)
+                            MascotOnCrate(min(Dimens.mascotBig, screen * LANDSCAPE_MASCOT))
+                        }
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
+                        ) {
+                            Journey(state)
+                            PlayButton(state, onEvent)
+                            Daily(state, onEvent)
+                        }
+                    }
+                }
+                return@BoxWithConstraints
+            }
             val screen = maxHeight
             val buttonTop = screen * BUTTON_AT
             Column(Modifier.fillMaxWidth().height(buttonTop), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -93,15 +98,8 @@ fun HomeScreenContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
                 ) {
-                    OutlinedText(
-                        stringResource(Res.string.app_title),
-                        RayonTheme.type.display,
-                        RayonColors.Ink,
-                        Modifier.semantics { heading() },
-                        fill = Brush.verticalGradient(listOf(RayonColors.White, RayonColors.Sun)),
-                        outlineWidth = Dimens.logoOutline,
-                    )
-                    Mascot(Mood.HAPPY, Modifier.size(min(Dimens.mascotBig, screen * MASCOT_SHARE)))
+                    PancarteTitre(stringResource(Res.string.app_title))
+                    MascotOnCrate(min(Dimens.mascotBig, screen * MASCOT_SHARE))
                     Journey(state)
                 }
             }
@@ -110,26 +108,14 @@ fun HomeScreenContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                val beat by pulse(active = state.level == 1 && !state.inProgress)
-                AppButton(
-                    stringResource(if (state.inProgress) Res.string.home_resume else Res.string.game_level, state.level),
-                    { onEvent(HomeEvent.PlayClicked) },
-                    Modifier
-                        .widthIn(min = Dimens.buttonMinWidth)
-                        .testTag("jouer")
-                        .graphicsLayer {
-                            scaleX = 1f + beat * PLAY_GROW
-                            scaleY = 1f + beat * PLAY_GROW
-                        },
-                    ButtonStyle.PRIMARY,
-                )
+                PlayButton(state, onEvent)
                 Daily(state, onEvent)
             }
         }
     }
 }
 
-/** Étoiles à gauche ; carnet de route et réglages à droite. */
+/** Étoiles gagnées sur une étiquette à gauche ; carnet et réglages, deux étiquettes blanches, à droite. */
 @Composable
 private fun TopRow(
     state: HomeUiState,
@@ -141,19 +127,11 @@ private fun TopRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        Row(
-            Modifier
-                .clip(CircleShape)
-                .background(RayonColors.Paper)
-                .padding(horizontal = Spacing.m, vertical = Spacing.xs)
-                .clearAndSetSemantics { contentDescription = starsLabel },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
-            Icon(RayonIcons.Star, contentDescription = null, tint = RayonColors.SunDeep, modifier = Modifier.size(Dimens.star))
+        PorteEtiquette(Modifier.clearAndSetSemantics { contentDescription = starsLabel }, seed = STARS_SEED) {
+            Icon(RayonIcons.Star, contentDescription = null, tint = EtalColors.Promo, modifier = Modifier.size(Dimens.star))
             Text("${state.stars}", style = RayonTheme.type.number)
         }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End)) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.End)) {
             RoundIconButton(
                 RayonIcons.Album,
                 stringResource(Res.string.album_title),
@@ -170,55 +148,7 @@ private fun TopRow(
     }
 }
 
-/** Où en est la route : le marché en cours et le chemin jusqu'au prochain coffre. */
-@Composable
-private fun Journey(state: HomeUiState) {
-    Column(
-        Modifier.widthIn(max = Dimens.menuMaxWidth).fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        val beyond = state.level > Campaign.LEVELS
-        Text(
-            stringResource(if (beyond) Res.string.game_beyond else stageName(state.stage)),
-            style = RayonTheme.type.heading,
-            textAlign = TextAlign.Center,
-        )
-        if (!beyond) {
-            ProgressPill((Campaign.STAGE - state.toChest) / Campaign.STAGE.toFloat(), Modifier.fillMaxWidth(PILL_WIDTH))
-            Text(pluralStringResource(Res.plurals.chest_in, state.toChest, state.toChest), style = RayonTheme.type.label)
-        }
-    }
-}
-
-/** Le départ du jour : un casse-tête par jour, qui fait grandir une série. Fermé tant que les règles s'apprennent. */
-@Composable
-private fun Daily(
-    state: HomeUiState,
-    onEvent: (HomeEvent) -> Unit,
-) {
-    if (!state.dailyOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Icon(RayonIcons.Lock, contentDescription = null, tint = RayonColors.InkSoft, modifier = Modifier.size(Dimens.star))
-            Text(stringResource(Res.string.home_daily_locked, HomeViewModel.DAILY_FROM + 1), style = RayonTheme.type.label)
-        }
-        return
-    }
-    AppButton(
-        stringResource(if (state.dailyDone) Res.string.home_daily_done else Res.string.game_daily),
-        { onEvent(HomeEvent.DailyClicked) },
-        Modifier.widthIn(min = Dimens.buttonMinWidth).testTag("jour"),
-        enabled = !state.dailyDone,
-        small = true,
-    )
-    if (state.streak > 0) {
-        Text(pluralStringResource(Res.plurals.streak, state.streak, state.streak), style = RayonTheme.type.label)
-    } else {
-        Text(stringResource(Res.string.home_daily_pitch), style = RayonTheme.type.label)
-    }
-}
-
 private const val BUTTON_AT = 0.73f
-private const val MASCOT_SHARE = 0.24f
-private const val PILL_WIDTH = 0.7f
-private const val PLAY_GROW = 0.05f
+private const val MASCOT_SHARE = 0.2f
+private const val LANDSCAPE_MASCOT = 0.34f
+private const val STARS_SEED = 9

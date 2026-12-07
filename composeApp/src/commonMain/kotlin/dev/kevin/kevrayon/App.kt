@@ -17,6 +17,8 @@ import dev.kevin.kevrayon.ui.theme.RayonTheme
 import dev.kevin.kit.i18n.LanguagePreference
 import dev.kevin.kit.ui.PlatformServices
 import dev.kevin.kit.ui.i18n.LocalizedApp
+import dev.kevin.kit.ui.skin.LocalIdleMotion
+import dev.kevin.kit.ui.skin.prefersReducedMotion
 import org.koin.compose.koinInject
 
 /** Point d'entrée Compose partagé par Android, iOS et le bureau (tests). Koin est démarré par la plateforme. */
@@ -40,6 +42,7 @@ fun App(
                 LocalUiFeedback provides controller::uiTap,
                 LocalEdgeSwipeBack provides services.edgeSwipeBack,
                 LocalAnimated provides !config.fast,
+                LocalIdleMotion provides (!config.fast && !prefersReducedMotion()),
             ) {
                 AppNavHost(navigator)
             }

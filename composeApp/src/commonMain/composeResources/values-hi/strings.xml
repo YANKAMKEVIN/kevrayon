@@ -4,6 +4,7 @@
     <string name="loading">छोटू दुकान सजा रहा है…</string>
 
     <!-- Accueil -->
+    <string name="home_play">सजाओ</string>
     <string name="home_resume">लेवल %1$d फिर से शुरू करें</string>
     <string name="home_daily_locked">आज की दुकान लेवल %1$d से</string>
     <string name="home_daily_done">आज की दुकान पूरी</string>
