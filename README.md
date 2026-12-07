@@ -28,6 +28,20 @@ des niveaux sans fin ensuite, un coffre et un tampon toutes les 10 victoires, de
 à l'avance (étagères sous clé, cageots fermés qui cachent le fond, étals profonds), et un marché du
 jour qui fait grandir une série.
 
+## L'habillage : « Cagettes et prix fluo »
+
+L'interface est fabriquée avec ce qu'on trouve sur un étal : façade peinte en vert maraîcher posée sur
+des lattes de cagette, pancartes de prix en carton jaune fluo écrites au marqueur (Permanent Marker),
+consignes sur carton kraft scotché, étiquettes de promo en étoile rouge. Le bouton d'action est une
+pancarte de prix découpée, à l'ombre dure décalée, et son verbe est « Ranger » ; la pancarte-titre de
+l'accueil, suspendue à deux ficelles, se balance au repos (immobile si le système réduit les animations).
+En partie, le HUD est une réglette porte-étiquettes, et les trois outils sont des pique-prix plantés dans
+la cagette. Le carnet range les marchés en cagettes sur des étagères ; la victoire sort en ticket de caisse.
+
+Le gabarit commun (`kit:ui`, `dev.kevin.kit.ui.skin.GameSkin`) ne dessine rien : il demande chaque pièce
+(fond, panneau, bouton, bouton à icône, consigne, jauge) à l'habillage du jeu, `ui/etal/EtalSkin`. La
+palette (`core/style/EtalPalette`) et ses contrastes sont vérifiés par les tests du moteur.
+
 ## Architecture
 
 Kotlin Multiplatform et Compose Multiplatform : une seule base de code pour Android et iOS.
@@ -73,11 +87,23 @@ iPhone. Les contrôles d'ergonomie sont automatisés : un seul écran avant de j
 moins de dix secondes, bouton principal sous le pouce, cibles d'au moins 44 dp, contraste des textes,
 simulation des daltonismes.
 
+Captures d'écran sans téléphone : `ScreenCapturesTest` (bureau) rend l'accueil, le carnet, les réglages,
+le premier niveau, un plateau dense, l'indice, la pause, l'échec et la victoire en téléphone debout
+(390 × 844 dp, densité 2), couché et sur ordinateur, dans `composeApp/build/reports/captures`. Quand seuls
+les journaux de la CI sont lisibles, lancer le travail « Captures dans le journal » (CI lancée à la main
+avec `captures` = vrai ; les autres travaux ne partent pas), puis reconstruire les images :
+
+```bash
+gh api -X POST repos/yankamkevin/kevrayon/actions/workflows/ci.yml/dispatches -f ref=<branche> -F 'inputs[captures]=true'
+gh api repos/yankamkevin/kevrayon/actions/jobs/<id>/logs > journal.txt
+python3 outils/captures-du-journal.py journal.txt captures/
+```
+
 La version est dans le fichier `VERSION`. Pour signer l'APK avec la clé de Kevin, ajouter les secrets
 `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD` au dépôt ; sans eux, l'APK est signé avec une
 clé de debug.
 
 ## Crédits
 
-Polices Fredoka et Nunito (SIL Open Font License). Sons, musique, icône et illustrations créés pour
+Police Permanent Marker (Apache License 2.0, `composeApp/licences/`) et Nunito (SIL Open Font License). Sons, musique, icône et illustrations créés pour
 le jeu, par synthèse et dessin en code.

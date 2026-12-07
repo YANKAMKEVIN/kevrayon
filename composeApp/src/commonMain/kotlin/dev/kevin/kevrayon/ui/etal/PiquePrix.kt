@@ -38,7 +38,7 @@ import dev.kevin.kevrayon.ui.theme.Spacing
 
 /**
  * Un outil de la partie (annuler, indice, recommencer) : une fiche de prix piquée sur une tige plantée
- * dans la cagette, l'icône et le nom écrits au marqueur. [urgent] la passe au jaune fluo et la fait
+ * dans la cagette, l'icône et le nom écrits au marqueur (pâlis quand l'outil ne sert pas encore). [urgent] la passe au jaune fluo et la fait
  * battre ([beat], lu au dessin). Sous le doigt, la fiche s'enfonce sur sa tige. [modifier] porte sur la fiche.
  */
 @Composable
@@ -59,7 +59,6 @@ fun PiquePrix(
     val shape = remember(seed) { CutShape(seed, WOBBLE) }
     Column(
         Modifier
-            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .drawBehind {
                 val w = STICK.toPx()
                 drawRect(EtalColors.SlatGap, Offset(size.width / 2 - w / 2, size.height / 2), Size(w, size.height / 2))
@@ -86,10 +85,11 @@ fun PiquePrix(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
-            Icon(icon, contentDescription = null, tint = EtalColors.Marker, modifier = Modifier.size(ICON))
+            val ink = if (enabled) EtalColors.Marker else EtalColors.Marker.copy(alpha = DISABLED_ALPHA)
+            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(ICON))
             Text(
                 label,
-                style = RayonTheme.type.label.copy(color = EtalColors.Marker),
+                style = RayonTheme.type.label.copy(color = ink),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics {},
@@ -105,7 +105,7 @@ private const val URGENT_GROW = 0.1f
 private val CARD_WIDTH = 76.dp
 private val ICON = 24.dp
 private val STICK = 4.dp
-private val STICK_SHOWN = 16.dp
+private val STICK_SHOWN = 24.dp
 private val SINK = 4.dp
 private val SHADOW = 3.dp
 private val WOBBLE = 2.dp

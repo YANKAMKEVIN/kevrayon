@@ -75,11 +75,11 @@ fun DrawScope.drawCrateEdge(top: Float) {
     }
 }
 
-private const val CRATE_SHARE = 0.06f
+private const val CRATE_SHARE = 0.045f
 private const val PLANK_START = 0.6f
 private const val SLAT_GAP = 0.12f
 private const val SLAT_SHADE = 0.78f
 private const val NAIL = 0.05f
-private val CRATE_MAX = 48.dp
+private val CRATE_MAX = 24.dp
 private val PLANK = 64.dp
 private val JOINT = 1.5.dp
