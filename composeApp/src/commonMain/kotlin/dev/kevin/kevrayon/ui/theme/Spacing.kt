@@ -30,7 +30,7 @@ object Dimens {
     val cardRadius = 20.dp
     val dialogRadius = 28.dp
     val topBar = 56.dp
-    val toolBar = 88.dp
+    val toolBar = 94.dp
     val star = 22.dp
     val starBig = 54.dp
     val mascot = 150.dp

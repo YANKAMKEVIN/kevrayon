@@ -38,7 +38,8 @@ import dev.kevin.kevrayon.ui.theme.Spacing
 
 /**
  * Un outil de la partie (annuler, indice, recommencer) : une fiche de prix piquée sur une tige plantée
- * dans la cagette, l'icône et le nom écrits au marqueur (pâlis quand l'outil ne sert pas encore). [urgent] la passe au jaune fluo et la fait
+ * dans la cagette, l'icône et le nom écrits au marqueur (pâlis quand l'outil ne sert pas
+ * encore). [urgent] la passe au jaune fluo et la fait
  * battre ([beat], lu au dessin). Sous le doigt, la fiche s'enfonce sur sa tige. [modifier] porte sur la fiche.
  */
 @Composable
@@ -105,7 +106,7 @@ private const val URGENT_GROW = 0.1f
 private val CARD_WIDTH = 76.dp
 private val ICON = 24.dp
 private val STICK = 4.dp
-private val STICK_SHOWN = 24.dp
+private val STICK_SHOWN = 34.dp
 private val SINK = 4.dp
 private val SHADOW = 3.dp
 private val WOBBLE = 2.dp
